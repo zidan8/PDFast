@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "PDFast - Offline PDF to Word & Excel",
+  "version": "1.0.0",
+  "description": "Konversi PDF ke Word/Excel dan sebaliknya secara lokal, aman, gratis, dan cepat.",
+  "action": {
+    "default_title": "Buka PDFast"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Local PDF Converter</title>
+  <style>
+    body { width: 320px; font-family: system-ui, sans-serif; padding: 16px; background: #f8fafc; }
+    h3 { margin-top: 0; color: #1e293b; }
+    select, input, button { width: 100%; margin-bottom: 12px; padding: 8px; box-sizing: border-box; }
+    button { background: #e11d48; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    button:hover { background: #be123c; }
+    #status { font-size: 12px; color: #475569; }
+  </style>
+</head>
+<body>
+  <h3>PDF ↔ Office Converter</h3>
+  
+  <select id="mode">
+    <option value="pdf-to-word">PDF ke Word (.docx)</option>
+    <option value="pdf-to-excel">PDF ke Excel (.xlsx)</option>
+    <option value="word-to-pdf">Word (.docx) ke PDF</option>
+    <option value="excel-to-pdf">Excel (.xlsx) ke PDF</option>
+  </select>
+
+  <input type="file" id="fileInput" accept=".pdf,.docx,.xlsx" />
+  <button id="convertBtn">Konversi & Unduh</button>
+  <div id="status">100% diproses di perangkat Anda (Offline & Aman).</div>
+
+  <!-- Load Library Lokal -->
+  <script src="libs/pdf.min.js"></script>
+  <script src="libs/docx.min.js"></script>
+  <script src="libs/xlsx.full.min.js"></script>
+  <script src="libs/mammoth.browser.min.js"></script>
+  <script src="libs/html2pdf.bundle.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDFast - Studio Editor & Konverter PDF Office</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header id="mainNavbar" class="navbar">
+    <div class="logo">PD<span>Fast</span></div>
+    <div class="badge">100% Offline • Diproses Lokal di Browser Anda</div>
+  </header>
+  <main id="mainContainer" class="container">
+    <section id="toolsView">
+      <div class="hero">
+        <h1>Alat PDF Office Lengkap, Gratis & Aman</h1>
+        <p>Edit teks langsung, tanda tangan, gabung, pisah, kompres, dan konversi dokumen secara lokal.</p>
+      </div>
+      <div class="grid">
+        <div class="card featured" data-mode="edit-pdf" data-accept=".pdf" data-multiple="false">
+          <div class="icon indigo">✎</div>
+          <h3>Edit PDF Langsung</h3>
+          <p>Edit teks langsung di dokumen, sisipkan foto, tanda tangan, stempel, rotasi & ukuran kertas.</p>
+        </div>
+        <div class="card" data-mode="merge-pdf" data-accept=".pdf" data-multiple="true">
+          <div class="icon red">⇄</div>
+          <h3>Gabung PDF</h3>
+          <p>Satukan beberapa file PDF menjadi satu dokumen berurutan.</p>
+        </div>
+        <div class="card" data-mode="split-pdf" data-accept=".pdf" data-multiple="false">
+          <div class="icon purple">✂</div>
+          <h3>Pisah PDF</h3>
+          <p>Pisahkan halaman tertentu atau ekstrak semua halaman menjadi file terpisah.</p>
+        </div>
+        <div class="card" data-mode="resize-pdf" data-accept=".pdf" data-multiple="false">
+          <div class="icon teal">ZIP</div>
+          <h3>Kompres & Resize PDF</h3>
+          <p>Kecilkan ukuran file PDF dan sesuaikan ukuran kertas (A4, Letter, Asli).</p>
+        </div>
+        <div class="card" data-mode="pdf-to-word" data-accept=".pdf" data-multiple="false">
+          <div class="icon blue">W</div>
+          <h3>PDF ke Word</h3>
+          <p>Ubah file PDF menjadi dokumen .docx yang dapat diedit.</p>
+        </div>
+        <div class="card" data-mode="pdf-to-excel" data-accept=".pdf" data-multiple="false">
+          <div class="icon green">X</div>
+          <h3>PDF ke Excel</h3>
+          <p>Ekstrak data tabel dari PDF langsung ke spreadsheet .xlsx.</p>
+        </div>
+        <div class="card" data-mode="word-to-pdf" data-accept=".docx" data-multiple="false">
+          <div class="icon darkred">PDF</div>
+          <h3>Word ke PDF</h3>
+          <p>Konversi dokumen Microsoft Word (.docx) menjadi PDF.</p>
+        </div>
+        <div class="card" data-mode="excel-to-pdf" data-accept=".xlsx,.xls" data-multiple="false">
+          <div class="icon orange">PDF</div>
+          <h3>Excel ke PDF</h3>
+          <p>Ubah tabel lembar kerja Excel (.xlsx) menjadi dokumen PDF.</p>
+        </div>
+      </div>
+    </section>
+    <section id="workspaceView" class="hidden">
+      <button id="backBtn" class="btn-back">← Kembali ke Semua Alat</button>
+      <div class="workspace-header">
+        <h2 id="toolTitle">Alat PDF</h2>
+        <p id="toolDesc">Pilih atau seret file Anda ke area di bawah ini.</p>
+      </div>
+      <div id="dropZone" class="drop-zone">
+        <input type="file" id="fileInput" hidden />
+        <button id="selectFileBtn" class="btn-primary">Pilih File</button>
+        <p>atau jatuhkan file di sini</p>
+        <span id="fileNameDisplay" class="file-name"></span>
+      </div>
+      <div id="mergeOptions" class="options-panel hidden">
+        <h4>Urutan File PDF:</h4>
+        <ul id="mergeFileList" class="file-list"></ul>
+        <button id="addMoreMergeBtn" class="btn-secondary">+ Tambah File PDF Lagi</button>
+      </div>
+      <div id="splitOptions" class="options-panel hidden">
+        <div class="form-group">
+          <label for="splitModeSelect">Mode Pemisahan:</label>
+          <select id="splitModeSelect" class="form-control">
+            <option value="range">Ekstrak rentang halaman tertentu menjadi 1 PDF</option>
+            <option value="all">Pisah setiap halaman menjadi file PDF terpisah (.ZIP)</option>
+          </select>
+        </div>
+        <div id="splitRangeGroup" class="form-group">
+          <label for="pageRangeInput">Nomor / Rentang Halaman (contoh: 1-3, 5):</label>
+          <input type="text" id="pageRangeInput" class="form-control" placeholder="Contoh: 1-3, 5" />
+          <small id="totalPagesHint" class="hint"></small>
+        </div>
+      </div>
+      <div id="resizeOptions" class="options-panel hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="compressLevelSelect">Tingkat Kompresi Ukuran File:</label>
+            <select id="compressLevelSelect" class="form-control">
+              <option value="medium">Kompresi Sedang (Kualitas Bagus)</option>
+              <option value="high">Kompresi Ekstrem (Ukuran Sangat Kecil)</option>
+              <option value="low">Kompresi Ringan (Kualitas Tinggi)</option>
+              <option value="none">Tanpa Kompresi Gambar (Hanya Ubah Kertas)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pageSizeSelect">Ukuran Kertas Tujuan:</label>
+            <select id="pageSizeSelect" class="form-control">
+              <option value="original">Pertahankan Ukuran Asli</option>
+              <option value="a4-portrait">A4 (Portrait / Tegak)</option>
+              <option value="a4-landscape">A4 (Landscape / Mendatar)</option>
+              <option value="letter">Letter</option>
+              <option value="legal">Legal</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="action-bar">
+        <button id="convertBtn" class="btn-convert hidden">Proses & Unduh Sekarang →</button>
+        <div id="statusMsg" class="status"></div>
+      </div>
+    </section>
+  </main>
+  <section id="editorView" class="studio-shell hidden">
+    <div class="studio-header">
+      <div class="studio-left-controls">
+        <button id="editorBackBtn" class="studio-icon-btn" title="Kembali ke Beranda">← Beranda</button>
+      </div>
+      <div class="studio-tools">
+        <button id="toolDetectTextBtn" class="ribbon-btn active" title="Klik teks pada PDF untuk mengedit langsung"><span class="r-icon">TI</span><span>Edit Text</span></button>
+        <button id="toolAddTextBtn" class="ribbon-btn" title="Tambah Kotak Teks Baru"><span class="r-icon">A+</span><span>Add Text</span></button>
+        <button id="toolAddImgBtn" class="ribbon-btn" title="Sisipkan Gambar / Foto"><span class="r-icon">🖼</span><span>Add Image</span></button>
+        <input type="file" id="editorImgInput" accept="image/png,image/jpeg" hidden />
+        <button id="toolWhiteoutBtn" class="ribbon-btn" title="Tutup Area / Whiteout"><span class="r-icon">▭</span><span>Whiteout</span></button>
+        <button id="toolSignBtn" class="ribbon-btn" title="Buat Tanda Tangan Digital"><span class="r-icon">✍</span><span>TTD</span></button>
+        <button id="toolStampBtn" class="ribbon-btn" title="Tambah Stempel Kantor"><span class="r-icon">✪</span><span>Stempel</span></button>
+      </div>
+      <div class="studio-right-actions">
+        <select id="editorPaperSize" class="studio-select" title="Ukuran Kertas Output">
+          <option value="original">Kertas: Asli</option>
+          <option value="a4-portrait">Kertas: A4 Tegak</option>
+          <option value="a4-landscape">Kertas: A4 Mendatar</option>
+          <option value="letter">Kertas: Letter</option>
+          <option value="legal">Kertas: Legal</option>
+        </select>
+        <button id="saveEditedPdfBtn" class="btn-download-studio">Simpan & Unduh PDF</button>
+      </div>
+    </div>
+    <div class="studio-body">
+      <aside class="studio-sidebar-left">
+        <div class="sidebar-top-bar"><span>Halaman</span><button id="addBlankPageBtn" class="btn-plus-page" title="Tambah Halaman Kosong">+</button></div>
+        <div id="thumbnailList" class="thumbnail-list"></div>
+      </aside>
+      <div class="studio-center-stage">
+        <div class="floating-page-bar">
+          <button id="zoomOutBtn" class="f-btn" title="Perkecil">−</button>
+          <span id="zoomLabel">100%</span>
+          <button id="zoomInBtn" class="f-btn" title="Perbesar">+</button>
+          <span class="f-sep"></span>
+          <button id="undoBtn" class="f-btn" title="Batalkan (Ctrl+Z)" disabled>↶ Undo</button>
+          <button id="redoBtn" class="f-btn" title="Ulangi (Ctrl+Y)" disabled>↷ Redo</button>
+          <span class="f-sep"></span>
+          <button id="toolRotateBtn" class="f-btn" title="Putar Halaman 90°">↻ Putar</button>
+          
+        </div>
+        <div id="canvasScrollArea" class="canvas-scroll-area">
+          <div id="canvasWrapper" class="canvas-wrapper">
+            <canvas id="pdfRenderCanvas"></canvas>
+            <div id="detectedTextLayer" class="detected-text-layer active-mode"></div>
+            <div id="overlayLayer" class="overlay-layer"></div>
+          </div>
+        </div>
+        <div id="editorStatus" class="studio-footer-status">Klik kotak teks biru putus-putus pada PDF untuk langsung mengedit teks.</div>
+      </div>
+      <aside class="studio-sidebar-right">
+        <div id="inspectorEmpty" class="inspector-card">
+          <h4>Edit PDF</h4>
+          <div class="info-banner">
+            <span class="info-i">i</span>
+            <span>Klik langsung pada teks PDF atau gunakan toolbar di atas untuk menambah teks, foto, TTD, dan stempel.</span>
+          </div>
+        </div>
+
+        <div id="inspectorProps" class="inspector-card hidden">
+          <h4>Text Styles</h4>
+          <div id="propTextBox" class="prop-group">
+            <label>Isi Teks</label>
+            <textarea id="propTextInput" class="insp-textarea" rows="3" placeholder="Ketik teks baru..."></textarea>
+          </div>
+          <div id="propFontRow" class="prop-row-2">
+            <div class="prop-group">
+              <label>Font</label>
+              <select id="propFontSelect" class="insp-select">
+                <option value="Helvetica">Helvetica / Arial</option>
+                <option value="TimesRoman">Times New Roman</option>
+                <option value="Courier">Courier Mono</option>
+              </select>
+            </div>
+            <div class="prop-group">
+              <label>Ukuran</label>
+              <input type="number" id="propSizeInput" class="insp-input" value="12" min="6" max="96" />
+            </div>
+          </div>
+          <div id="propStyleBtns" class="style-btn-group">
+            <button id="propBoldBtn" class="style-toggle"><b>B</b></button>
+            <button id="propItalicBtn" class="style-toggle"><i>I</i></button>
+            <button id="propUnderlineBtn" class="style-toggle"><u>U</u></button>
+          </div>
+          <div id="propColorBox" class="prop-group">
+            <label>Current Color</label>
+            <div class="color-swatches">
+              <button class="swatch" data-color="#000000" style="background:#000000;"></button>
+              <button class="swatch" data-color="#dc2626" style="background:#dc2626;"></button>
+              <button class="swatch" data-color="#2563eb" style="background:#2563eb;"></button>
+              <button class="swatch" data-color="#16a34a" style="background:#16a34a;"></button>
+              <input type="color" id="propColorInput" value="#000000" class="color-picker-btn" />
+            </div>
+          </div>
+          <div id="propSizeBox" class="prop-group hidden">
+            <label>Lebar Objek (px)</label>
+            <input type="number" id="propWidthInput" class="insp-input" value="150" min="20" max="800" />
+          </div>
+          
+        </div>
+
+        <div class="history-section">
+          <div class="history-header">
+            <span>Riwayat Edit</span>
+            <span id="historyCount" class="history-badge">0</span>
+          </div>
+          <ul id="historyList" class="history-list">
+            <li class="history-empty">Belum ada perubahan</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div id="signModal" class="modal hidden">
+    <div class="modal-box">
+      <h3>Gambar Tanda Tangan Digital</h3>
+      <p>Goreskan tanda tangan Anda pada area di bawah ini:</p>
+      <canvas id="signPadCanvas" width="410" height="150" class="sign-pad"></canvas>
+      <div class="modal-actions">
+        <button id="clearSignBtn" class="btn-secondary">Hapus Ulang</button>
+        <button id="cancelSignBtn" class="btn-secondary">Batal</button>
+        <button id="applySignBtn" class="btn-primary" style="padding:8px 18px;font-size:14px;margin:0;">Tempelkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="stampModal" class="modal hidden">
+    <div class="modal-box">
+      <h3>Buat Stempel Kantor</h3>
+      <div class="form-group">
+        <label>Teks Stempel:</label>
+        <input type="text" id="stampTextInput" class="form-control" value="APPROVED / LUNAS" />
+      </div>
+      <div class="form-group">
+        <label>Warna Tinta:</label>
+        <select id="stampColorSelect" class="form-control">
+          <option value="#dc2626">Merah Stempel</option>
+          <option value="#1d4ed8">Biru Stempel</option>
+          <option value="#047857">Hijau Lunas</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Bentuk Bingkai:</label>
+        <select id="stampShapeSelect" class="form-control">
+          <option value="rect">Kotak Persegi Panjang</option>
+          <option value="circle">Lingkaran Resmi</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button id="cancelStampBtn" class="btn-secondary">Batal</button>
+        <button id="applyStampBtn" class="btn-primary" style="padding:8px 18px;font-size:14px;margin:0;">Tempel Stempel</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
