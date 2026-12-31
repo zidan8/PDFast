@@ -1,9 +1,0 @@
-{
-  "manifest_version": 3,
-  "name": "Local PDF Converter (Word & Excel)",
-  "version": "1.0.0",
-  "description": "Konversi PDF ke Word/Excel dan sebaliknya secara lokal, cepat, aman, dan gratis.",
-  "action": {
-    "default_popup": "popup.html"
-  }
-}

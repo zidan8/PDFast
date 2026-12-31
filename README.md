@@ -1,4 +1,4 @@
-﻿# PDFast - Konverter & Editor PDF Office Offline
+# PDFast - Konverter & Editor PDF Office Offline
 
 Ekstensi Google Chrome berbasis **Vite + Vanilla JS** untuk mengedit dan mengonversi dokumen PDF, Word, dan Excel secara 100% lokal di browser tanpa server eksternal.
 
@@ -11,7 +11,7 @@ Ekstensi Google Chrome berbasis **Vite + Vanilla JS** untuk mengedit dan mengonv
 
 ## Cara Instalasi di Chrome
 1. Jalankan \
-pm install\ dan \
+npm install dan \
 pm run build\.
 2. Buka \chrome://extensions/\ dan aktifkan **Developer mode**.
 3. Klik **Load unpacked** lalu pilih folder \dist/\.
