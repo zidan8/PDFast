@@ -1,3 +1,5 @@
+import { openSplitStudio, initSplitStudioEvents } from './splitStudio.js';
+import { TRANSLATIONS } from './i18n.js';
 import * as pdfjsLib from 'pdfjs-dist';
 import * as docx from 'docx';
 import * as XLSX from 'xlsx';
@@ -41,14 +43,14 @@ document.querySelectorAll('.card').forEach(card => {
     toolDesc.textContent = card.querySelector('p').textContent;
 
     resetWorkspace();
-    toolsView.classList.add('hidden');
+    toolsView.classList.add('hidden'); const lsEl = document.getElementById('langSwitcher'); if (lsEl) lsEl.style.display = 'none';
     workspaceView.classList.remove('hidden');
   });
 });
 
 document.getElementById('backBtn').addEventListener('click', () => {
   workspaceView.classList.add('hidden');
-  toolsView.classList.remove('hidden');
+  toolsView.classList.remove('hidden'); const lsEl = document.getElementById('langSwitcher'); if (lsEl) lsEl.style.display = 'inline-block';
 });
 
 document.getElementById('selectFileBtn').addEventListener('click', () => fileInput.click());
@@ -111,27 +113,145 @@ async function handleIncomingFiles(files) {
   convertBtn.classList.remove('hidden');
 
   if (currentMode === 'split-pdf') {
-    splitOptions.classList.remove('hidden');
-    try {
-      const buf = await selectedFile.arrayBuffer();
-      const doc = await PDFDocument.load(buf);
-      const count = doc.getPageCount();
-      totalPagesHint.textContent = 'Total halaman dokumen ini: ' + count + ' halaman.';
-      pageRangeInput.value = '1-' + count;
-    } catch (err) {
-      totalPagesHint.textContent = 'Tidak dapat membaca jumlah halaman: ' + err.message;
-    }
+    await openSplitStudio(selectedFile);
+    return;
   } else if (currentMode === 'resize-pdf') {
     resizeOptions.classList.remove('hidden');
   }
 }
 
+const mergeThumbCache = new WeakMap();
+let draggedMergeIndex = null;
+
+async function getMergeFilePreview(file) {
+  if (mergeThumbCache.has(file)) {
+    return mergeThumbCache.get(file);
+  }
+  try {
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    const page = await pdf.getPage(1);
+    const vp = page.getViewport({ scale: 0.25 });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.floor(vp.width);
+    canvas.height = Math.floor(vp.height);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+    const info = { dataUrl: canvas.toDataURL('image/jpeg', 0.8), pages: pdf.numPages };
+    mergeThumbCache.set(file, info);
+    return info;
+  } catch (_) {
+    return { dataUrl: null, pages: '?' };
+  }
+}
+
+// Izinkan menjatuhkan file PDF baru langsung ke area daftar urutan file
+mergeFileList.addEventListener('dragover', (e) => {
+  e.preventDefault();
+});
+mergeFileList.addEventListener('drop', (e) => {
+  e.preventDefault();
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    handleIncomingFiles(Array.from(e.dataTransfer.files));
+  }
+});
+
 function renderMergeList() {
   mergeFileList.innerHTML = '';
   mergeFiles.forEach((f, idx) => {
     const li = document.createElement('li');
-    const nameSpan = document.createElement('span');
-    nameSpan.textContent = (idx + 1) + '. ' + f.name + ' (' + (f.size / 1024).toFixed(1) + ' KB)';
+    li.draggable = true;
+
+    // Event Drag-and-Drop untuk mengatur urutan item
+    li.addEventListener('dragstart', (e) => {
+      draggedMergeIndex = idx;
+      li.classList.add('dragging');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(idx));
+      }
+    });
+
+    li.addEventListener('dragend', () => {
+      draggedMergeIndex = null;
+      li.classList.remove('dragging');
+      mergeFileList.querySelectorAll('li').forEach(el => el.classList.remove('drag-over-item'));
+    });
+
+    li.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (draggedMergeIndex !== null && draggedMergeIndex !== idx) {
+        li.classList.add('drag-over-item');
+      }
+    });
+
+    li.addEventListener('dragleave', () => {
+      li.classList.remove('drag-over-item');
+    });
+
+    li.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      li.classList.remove('drag-over-item');
+
+      // Jika menjatuhkan file baru dari komputer ke atas daftar
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleIncomingFiles(Array.from(e.dataTransfer.files));
+        return;
+      }
+
+      if (draggedMergeIndex !== null && draggedMergeIndex !== idx) {
+        const movedItem = mergeFiles.splice(draggedMergeIndex, 1).at(0);
+        mergeFiles.splice(idx, 0, movedItem);
+        draggedMergeIndex = null;
+        renderMergeList();
+      }
+    });
+
+    const leftWrap = document.createElement('div');
+    leftWrap.className = 'merge-item-left';
+
+    const grip = document.createElement('span');
+    grip.className = 'drag-grip';
+    grip.textContent = '⋮⋮';
+    grip.title = 'Seret untuk mengubah urutan';
+
+    const thumbBox = document.createElement('div');
+    thumbBox.className = 'merge-thumb-wrap';
+    thumbBox.innerHTML = '<span class="merge-thumb-loading">PDF</span>';
+
+    const metaBox = document.createElement('div');
+    metaBox.className = 'merge-file-meta';
+
+    const titleEl = document.createElement('span');
+    titleEl.className = 'merge-file-title';
+    titleEl.textContent = (idx + 1) + '. ' + f.name;
+
+    const subEl = document.createElement('span');
+    subEl.className = 'merge-file-sub';
+    subEl.textContent = (f.size / 1024).toFixed(1) + ' KB • Memuat pratinjau...';
+
+    metaBox.appendChild(titleEl);
+    metaBox.appendChild(subEl);
+
+    leftWrap.appendChild(grip);
+    leftWrap.appendChild(thumbBox);
+    leftWrap.appendChild(metaBox);
+
+    // Render thumbnail halaman 1 secara asinkron & simpan ke cache
+    getMergeFilePreview(f).then(info => {
+      if (info.dataUrl) {
+        thumbBox.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = info.dataUrl;
+        img.alt = 'Halaman 1 ' + f.name;
+        thumbBox.appendChild(img);
+      }
+      subEl.textContent = (f.size / 1024).toFixed(1) + ' KB • ' + info.pages + ' halaman';
+    });
 
     const actions = document.createElement('div');
     actions.className = 'file-actions';
@@ -172,12 +292,12 @@ function renderMergeList() {
     actions.appendChild(upBtn);
     actions.appendChild(downBtn);
     actions.appendChild(delBtn);
-    li.appendChild(nameSpan);
+
+    li.appendChild(leftWrap);
     li.appendChild(actions);
     mergeFileList.appendChild(li);
   });
 }
-
 function resetWorkspace() {
   selectedFile = null;
   mergeFiles = new Array();
@@ -495,7 +615,7 @@ document.getElementById('editorBackBtn').addEventListener('click', () => {
   editorView.classList.add('hidden');
   mainNavbar.classList.remove('hidden');
   mainContainer.classList.remove('hidden');
-  toolsView.classList.remove('hidden');
+  toolsView.classList.remove('hidden'); const lsEl = document.getElementById('langSwitcher'); if (lsEl) lsEl.style.display = 'inline-block';
 });
 
 async function openPdfStudioEditor(file) {
@@ -580,7 +700,7 @@ async function renderThumbnails() {
   // Tombol sisip halaman paling atas (sebelum halaman 1)
   const topInsertBtn = document.createElement('button');
   topInsertBtn.className = 'thumb-insert-btn';
-  topInsertBtn.textContent = '+ Sisip Halaman';
+  topInsertBtn.textContent = (TRANSLATIONS[localStorage.getItem('pdfast_lang') || 'id']?.insertPageBtn || '+ Sisip Halaman');
   topInsertBtn.title = 'Sisipkan halaman baru di paling atas';
   topInsertBtn.addEventListener('click', () => insertBlankPageAt(0));
   thumbnailList.appendChild(topInsertBtn);
@@ -609,11 +729,11 @@ async function renderThumbnails() {
     const numLabel = document.createElement('span');
     numLabel.className = 'thumb-num';
     numLabel.style.margin = '0';
-    numLabel.textContent = 'Hal ' + (idx + 1);
+    numLabel.textContent = (TRANSLATIONS[localStorage.getItem('pdfast_lang') || 'id']?.pagePrefix || 'Hal ') + (idx + 1);
 
     const delBtn = document.createElement('button');
     delBtn.className = 'thumb-del-btn';
-    delBtn.textContent = '🗑 Hapus';
+    delBtn.textContent = (TRANSLATIONS[localStorage.getItem('pdfast_lang') || 'id']?.delPageBtn || '🗑 Hapus');
     delBtn.title = 'Hapus halaman ' + (idx + 1);
     delBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -630,7 +750,7 @@ async function renderThumbnails() {
     // Tombol sisip halaman di bawah setiap halaman (di antara halaman atas & bawah)
     const belowInsertBtn = document.createElement('button');
     belowInsertBtn.className = 'thumb-insert-btn';
-    belowInsertBtn.textContent = '+ Sisip Halaman';
+    belowInsertBtn.textContent = (TRANSLATIONS[localStorage.getItem('pdfast_lang') || 'id']?.insertPageBtn || '+ Sisip Halaman');
     belowInsertBtn.title = 'Sisipkan halaman baru setelah halaman ' + (idx + 1);
     belowInsertBtn.addEventListener('click', () => insertBlankPageAt(idx + 1));
     thumbnailList.appendChild(belowInsertBtn);
@@ -871,21 +991,23 @@ async function renderEditorPage() {
       if (Math.abs(p.fontSize - seg.fontSize) > 1.8) return false;
       if (p.rot !== seg.rot) return false;
 
+      // Hitung rasio kepadatan lebar baris: baris dalam tabel biasanya pendek & rata kiri, sedangkan paragraf penuh hingga ujung kolom
+      const prevWidth = p.maxX - p.minX;
+      const currWidth = seg.maxX - seg.minX;
+      const isShortTableCell = prevWidth < 135 || currWidth < 120;
+
       if (baseRot === 90) {
-        const sameStartY = Math.abs(p.minY - seg.minY) < 36;
-        const withinColY = seg.maxY <= p.maxY + 25;
+        const sameStartY = Math.abs(p.minY - seg.minY) < 20;
         const lineGap = p.minX - seg.maxX;
-        return sameStartY && withinColY && lineGap > -4 && lineGap < seg.fontSize * 1.45 && (p.maxY - p.minY) > 70;
+        return !isShortTableCell && sameStartY && lineGap > -2 && lineGap < seg.fontSize * 0.75 && (p.maxY - p.minY) > 140;
       } else if (baseRot === 270) {
-        const sameStartY = Math.abs(p.maxY - seg.maxY) < 36;
-        const withinColY = seg.minY >= p.minY - 25;
+        const sameStartY = Math.abs(p.maxY - seg.maxY) < 20;
         const lineGap = seg.minX - p.maxX;
-        return sameStartY && withinColY && lineGap > -4 && lineGap < seg.fontSize * 1.45 && (p.maxY - p.minY) > 70;
+        return !isShortTableCell && sameStartY && lineGap > -2 && lineGap < seg.fontSize * 0.75 && (p.maxY - p.minY) > 140;
       } else {
-        const sameStartX = Math.abs(p.minX - seg.minX) < 36;
-        const withinColX = seg.maxX <= p.maxX + 25;
+        const sameStartX = Math.abs(p.minX - seg.minX) < 20;
         const lineGap = seg.minY - p.maxY;
-        return sameStartX && withinColX && lineGap > -4 && lineGap < seg.fontSize * 1.45 && (p.maxX - p.minX) > 70;
+        return !isShortTableCell && sameStartX && lineGap > -2 && lineGap < seg.fontSize * 0.75 && (p.maxX - p.minX) > 140;
       }
     });
 
@@ -1338,14 +1460,14 @@ const toggleRightBtn = document.getElementById('toggleRightSidebarBtn');
 if (toggleLeftBtn && leftSidebarEl) {
   toggleLeftBtn.addEventListener('click', () => {
     const isHidden = leftSidebarEl.classList.toggle('sidebar-collapsed');
-    toggleLeftBtn.textContent = isHidden ? '◧ Tampil Kiri' : '◧ Panel Kiri';
+    const dL = TRANSLATIONS[localStorage.getItem('pdfast_lang') || 'id'] || TRANSLATIONS.id; toggleLeftBtn.textContent = isHidden ? dL.panelLeftShow : dL.panelLeftHide;
   });
 }
 
 if (toggleRightBtn && rightSidebarEl) {
   toggleRightBtn.addEventListener('click', () => {
     const isHidden = rightSidebarEl.classList.toggle('sidebar-collapsed');
-    toggleRightBtn.textContent = isHidden ? 'Tampil Kanan ◨' : 'Panel Kanan ◨';
+    const dR = TRANSLATIONS[localStorage.getItem('pdfast_lang') || 'id'] || TRANSLATIONS.id; toggleRightBtn.textContent = isHidden ? dR.panelRightShow : dR.panelRightHide;
   });
 }
 
@@ -1785,3 +1907,100 @@ a.click();
 document.body.removeChild(a);
 URL.revokeObjectURL(url);
 }
+
+// =========================================================
+// MULTI-BAHASA (INDONESIA, ENGLISH, CHINA, TAIWAN)
+// =========================================================
+const langSwitcher = document.getElementById('langSwitcher');
+
+function applyAppLanguage(lang) {
+const dict = TRANSLATIONS[lang] || TRANSLATIONS.id;
+localStorage.setItem('pdfast_lang', lang);
+if (langSwitcher) langSwitcher.value = lang;
+const setText = (sel, val) => { const el = document.querySelector(sel); if (el && val) el.textContent = val; };
+setText('#offlineBadge', dict.badge);
+setText('.hero h1', dict.heroTitle);
+setText('.hero p', dict.heroSub);
+document.querySelectorAll('.card').forEach(card => {
+const item = dict.cards[card.dataset.mode];
+if (item) {
+const h3 = card.querySelector('h3');
+const p = card.querySelector('p');
+if (h3) h3.textContent = item.title;
+if (p) p.textContent = item.desc;
+}
+});
+setText('#backBtn', dict.backAll);
+setText('#selectFileBtn', dict.selectFile);
+setText('#dropZone p', dict.dropHint);
+setText('#mergeOptions h4', dict.mergeOrder);
+setText('#addMoreMergeBtn', dict.addMorePdf);
+setText('label[for="splitModeSelect"]', dict.splitMode);
+setText('label[for="pageRangeInput"]', dict.pageRangeLabel);
+setText('label[for="compressLevelSelect"]', dict.compressLevel);
+setText('label[for="pageSizeSelect"]', dict.paperTarget);
+setText('#convertBtn', dict.processBtn);
+setText('#editorBackBtn', dict.backHome);
+setText('#saveEditedPdfBtn', dict.savePdf);
+setText('#toolDetectTextBtn span:last-child', dict.toolEditText);
+setText('#toolAddTextBtn span:last-child', dict.toolAddText);
+setText('#toolAddImgBtn span:last-child', dict.toolAddImage);
+setText('#toolWhiteoutBtn span:last-child', dict.toolWhiteout);
+setText('#toolSignBtn span:last-child', dict.toolSign);
+setText('#toolStampBtn span:last-child', dict.toolStamp);
+const edPaper = document.getElementById('editorPaperSize');
+if (edPaper && edPaper.options.length >= 5) {
+edPaper.options.item(0).textContent = dict.paperOrig;
+edPaper.options.item(1).textContent = dict.paperA4P;
+edPaper.options.item(2).textContent = dict.paperA4L;
+edPaper.options.item(3).textContent = dict.paperLetter;
+edPaper.options.item(4).textContent = dict.paperLegal;
+}
+const leftSb = document.querySelector('.studio-sidebar-left');
+const rightSb = document.querySelector('.studio-sidebar-right');
+setText('#toggleLeftSidebarBtn', leftSb && leftSb.classList.contains('sidebar-collapsed') ? dict.panelLeftShow : dict.panelLeftHide);
+setText('#toggleRightSidebarBtn', rightSb && rightSb.classList.contains('sidebar-collapsed') ? dict.panelRightShow : dict.panelRightHide);
+setText('#undoBtn', dict.undoBtn);
+setText('#redoBtn', dict.redoBtn);
+setText('#toolRotateBtn', dict.rotateBtn);
+setText('#editorStatus', dict.footerHint);
+setText('.sidebar-top-bar span', dict.pagesTitle);
+setText('#inspectorEmpty h4', dict.editPdfTitle);
+setText('#inspectorEmpty .info-banner span:last-child', dict.editPdfHint);
+setText('#inspectorProps h4', dict.textStylesTitle);
+setText('#propFontRow .prop-group:first-child label', dict.fontLabel);
+setText('#propFontRow .prop-group:last-child label', dict.sizeLabel);
+setText('#propColorBox label', dict.colorLabel);
+setText('#propSizeBox label', dict.widthLabel);
+setText('.history-header span:first-child', dict.historyTitle);
+setText('.history-empty', dict.historyEmpty);
+document.querySelectorAll('.thumb-insert-btn').forEach(b => { b.textContent = dict.insertPageBtn; });
+document.querySelectorAll('.thumb-num').forEach((n, i) => { n.textContent = dict.pagePrefix + (i + 1); });
+document.querySelectorAll('.thumb-del-btn').forEach(b => { b.textContent = dict.delPageBtn; });
+}if (langSwitcher) {
+  langSwitcher.addEventListener('change', (e) => {
+    applyAppLanguage(e.target.value);
+  });
+}
+
+const savedLang = localStorage.getItem('pdfast_lang') || 'id';
+applyAppLanguage(savedLang);rn
+// =========================================================rn
+initSplitStudioEvents();
+
+
+// Tampilkan pilihan bahasa hanya di halaman beranda awal
+function syncLangSwitcherVisibility() {
+  const ls = document.getElementById('langSwitcher');
+  const tv = document.getElementById('toolsView');
+  if (!ls || !tv) return;
+  const isHomeVisible = !tv.classList.contains('hidden');
+  ls.style.display = isHomeVisible ? 'inline-block' : 'none';
+}
+
+const homeObserver = new MutationObserver(syncLangSwitcherVisibility);
+const toolsEl = document.getElementById('toolsView');
+if (toolsEl) {
+  homeObserver.observe(toolsEl, { attributes: true, attributeFilter: ['class'] });
+}
+syncLangSwitcherVisibility();

@@ -8,8 +8,31 @@
 </head>
 <body>
   <header id="mainNavbar" class="navbar">
-    <div class="logo">PD<span>Fast</span></div>
-    <div class="badge">100% Offline • Diproses Lokal di Browser Anda</div>
+    <div class="logo">
+      <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none">
+        <defs>
+          <linearGradient id="pdfastGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#e5322d"/>
+            <stop offset="100%" stop-color="#f97316"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="28" height="28" rx="7" fill="url(#pdfastGrad)"/>
+        <path d="M10 8H18.5L22 11.5V24H10V8Z" fill="#ffffff"/>
+        <path d="M18.5 8V11.5H22L18.5 8Z" fill="#fecaca"/>
+        <rect x="12.5" y="15" width="7" height="1.8" rx="0.9" fill="#e5322d"/>
+        <rect x="12.5" y="18.5" width="4.5" height="1.8" rx="0.9" fill="#f97316"/>
+      </svg>
+      <span>PD<b>Fast</b></span>
+    </div>
+    <div class="nav-right-group">
+      <div id="offlineBadge" class="badge">100% Offline • Diproses Lokal di Browser Anda</div>
+      <select id="langSwitcher" class="lang-select" title="Pilih Bahasa / Language">
+        <option value="id">🇮🇩 Indonesia</option>
+        <option value="en">🇺🇸 English</option>
+        <option value="zh-CN">🇨🇳 简体中文 (China)</option>
+        <option value="zh-TW">🇹🇼 繁體中文 (Taiwan)</option>
+      </select>
+    </div>
   </header>
   <main id="mainContainer" class="container">
     <section id="toolsView">
@@ -19,42 +42,42 @@
       </div>
       <div class="grid">
         <div class="card featured" data-mode="edit-pdf" data-accept=".pdf" data-multiple="false">
-          <div class="icon indigo">✎</div>
+          <div class="tool-anim-box edit-anim"><div class="mini-sheet indigo-g"><span class="line-a"></span><span class="line-b"></span></div><div class="pen-nib">✎</div></div>
           <h3>Edit PDF Langsung</h3>
           <p>Edit teks langsung di dokumen, sisipkan foto, tanda tangan, stempel, rotasi & ukuran kertas.</p>
         </div>
         <div class="card" data-mode="merge-pdf" data-accept=".pdf" data-multiple="true">
-          <div class="icon red">⇄</div>
+          <div class="tool-anim-box merge-anim"><div class="mini-sheet red-g m-left">1</div><div class="mini-sheet red-g m-right">2</div></div>
           <h3>Gabung PDF</h3>
           <p>Satukan beberapa file PDF menjadi satu dokumen berurutan.</p>
         </div>
         <div class="card" data-mode="split-pdf" data-accept=".pdf" data-multiple="false">
-          <div class="icon purple">✂</div>
+          <div class="tool-anim-box split-anim"><div class="mini-sheet purple-g s-top">PDF</div><div class="split-cut">✂</div><div class="mini-sheet purple-g s-bot">PDF</div></div>
           <h3>Pisah PDF</h3>
           <p>Pisahkan halaman tertentu atau ekstrak semua halaman menjadi file terpisah.</p>
         </div>
         <div class="card" data-mode="resize-pdf" data-accept=".pdf" data-multiple="false">
-          <div class="icon teal">ZIP</div>
-          <h3>Kompres & Resize PDF</h3>
+          <div class="tool-anim-box resize-anim"><div class="resize-frame"><div class="mini-sheet teal-g r-core">A4</div></div></div>
+          <h3>Kompres PDF</h3>
           <p>Kecilkan ukuran file PDF dan sesuaikan ukuran kertas (A4, Letter, Asli).</p>
         </div>
-        <div class="card" data-mode="pdf-to-word" data-accept=".pdf" data-multiple="false">
-          <div class="icon blue">W</div>
+        <div class="card conv-card" data-mode="pdf-to-word" data-accept=".pdf" data-multiple="false">
+          <div class="morph-icon-box"><div class="doc-badge src-doc pdf-c">PDF</div><span class="morph-arrow">→</span><div class="doc-badge dst-doc word-c">W</div></div>
           <h3>PDF ke Word</h3>
           <p>Ubah file PDF menjadi dokumen .docx yang dapat diedit.</p>
         </div>
-        <div class="card" data-mode="pdf-to-excel" data-accept=".pdf" data-multiple="false">
-          <div class="icon green">X</div>
+        <div class="card conv-card" data-mode="pdf-to-excel" data-accept=".pdf" data-multiple="false">
+          <div class="morph-icon-box"><div class="doc-badge src-doc pdf-c">PDF</div><span class="morph-arrow">→</span><div class="doc-badge dst-doc excel-c">X</div></div>
           <h3>PDF ke Excel</h3>
           <p>Ekstrak data tabel dari PDF langsung ke spreadsheet .xlsx.</p>
         </div>
-        <div class="card" data-mode="word-to-pdf" data-accept=".docx" data-multiple="false">
-          <div class="icon darkred">PDF</div>
+        <div class="card conv-card" data-mode="word-to-pdf" data-accept=".docx" data-multiple="false">
+          <div class="morph-icon-box"><div class="doc-badge src-doc word-c">W</div><span class="morph-arrow">→</span><div class="doc-badge dst-doc pdf-c">PDF</div></div>
           <h3>Word ke PDF</h3>
           <p>Konversi dokumen Microsoft Word (.docx) menjadi PDF.</p>
         </div>
-        <div class="card" data-mode="excel-to-pdf" data-accept=".xlsx,.xls" data-multiple="false">
-          <div class="icon orange">PDF</div>
+        <div class="card conv-card" data-mode="excel-to-pdf" data-accept=".xlsx,.xls" data-multiple="false">
+          <div class="morph-icon-box"><div class="doc-badge src-doc excel-c">X</div><span class="morph-arrow">→</span><div class="doc-badge dst-doc pdf-c">PDF</div></div>
           <h3>Excel ke PDF</h3>
           <p>Ubah tabel lembar kerja Excel (.xlsx) menjadi dokumen PDF.</p>
         </div>
@@ -120,6 +143,94 @@
       </div>
     </section>
   </main>
+  
+  <!-- STUDIO PISAH PDF ALA ILOVEPDF -->
+  <section id="splitStudioView" class="split-studio-shell hidden">
+    <div class="split-main-area">
+      <div class="split-top-strip">
+        <button id="splitStudioBackBtn" class="studio-icon-btn">← Kembali</button>
+        <span id="splitDocTitle" class="split-doc-name">dokumen.pdf</span>
+      </div>
+      <div id="splitPagesGrid" class="split-pages-grid"></div>
+    </div>
+
+    <aside class="split-sidebar-right">
+      <div class="split-sb-header">
+        <h3>Split</h3>
+      </div>
+
+      <!-- Pengalih Tab Range vs Pages -->
+      <div class="split-mode-tabs">
+        <button id="splitTabRangeBtn" class="split-tab">
+          <span class="st-icon">[ ]</span>
+          <span>Range</span>
+        </button>
+        <button id="splitTabPagesBtn" class="split-tab active">
+          <span class="st-icon">⊞</span>
+          <span>Pages</span>
+        </button>
+      </div>
+
+      <!-- Kontrol Mode Pages (Klik Visual & Select All) -->
+      <div id="splitPagesControls" class="split-panel-body">
+        <label class="split-sec-label">Mode Ekstrak:</label>
+        <div class="split-pill-group">
+          <button id="btnExtractAllPages" class="split-pill active">Semua Halaman</button>
+          <button id="btnSelectCustomPages" class="split-pill">Pilih Halaman</button>
+        </div>
+
+        <div class="prop-group" style="margin-top:14px;">
+          <label for="splitVisualRangeInput">Halaman yang dipilih:</label>
+          <input type="text" id="splitVisualRangeInput" class="insp-input" placeholder="Contoh: 1-3, 5" />
+        </div>
+
+        <label class="split-checkbox-row">
+          <input type="checkbox" id="splitMergeSelectedChk" />
+          <span>Gabungkan halaman terpilih menjadi 1 file PDF</span>
+        </label>
+
+        <div id="splitSummaryBanner" class="info-banner" style="margin-top:14px;">
+          <span class="info-i">i</span>
+          <span id="splitSummaryText">Semua halaman akan dipisah menjadi file PDF terpisah (.ZIP).</span>
+        </div>
+      </div>
+
+      <!-- Kontrol Mode Range (Rentang Kustom) -->
+      <div id="splitRangeControls" class="split-panel-body hidden">
+        <label class="split-sec-label">Range mode:</label>
+        <div class="split-pill-group" style="margin-bottom:14px;">
+          <button id="btnRangeModeCustom" class="split-pill active">Custom</button>
+          <button id="btnRangeModeFixed" class="split-pill">Fixed</button>
+        </div>
+
+        <div id="customRangePanel">
+          <div id="splitRangesContainer" class="split-ranges-list"></div>
+          <button id="btnAddSplitRange" class="btn-add-range">+ Add Range</button>
+        </div>
+
+        <div id="fixedRangePanel" class="hidden">
+          <div class="prop-group">
+            <label for="fixedStepInput">Split into page ranges of:</label>
+            <input type="number" id="fixedStepInput" class="insp-input" value="1" min="1" />
+          </div>
+          <div id="fixedRangeInfo" class="info-banner" style="margin-top:10px;">
+            <span class="info-i">i</span>
+            <span id="fixedRangeSummary">Dokumen akan dibagi per 1 halaman.</span>
+          </div>
+        </div>
+
+        <label class="split-checkbox-row" style="margin-top:14px;">
+          <input type="checkbox" id="splitMergeRangesChk" />
+          <span>Merge all ranges in one PDF file</span>
+        </label>
+      </div>
+
+      <div class="split-sb-footer">
+        <button id="executeSplitStudioBtn" class="btn-split-action">Pisah PDF Sekarang →</button>
+        <div id="splitStudioStatus" class="status" style="margin-top:8px;"></div>
+      </div>
+    </aside>
+  </section>
   <section id="editorView" class="studio-shell hidden">
     <div class="studio-header">
       <div class="studio-left-controls">

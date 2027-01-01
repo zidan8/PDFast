@@ -542,3 +542,647 @@ html, body {
 .sidebar-collapsed {
   display: none !important;
 }
+/* Logo Navbar Minimalis & Animasi Transisi Ikon Konversi (Ringan GPU-Accelerated) */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.logo b {
+  color: #e5322d;
+  font-weight: 800;
+}
+.brand-mark {
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.logo:hover .brand-mark {
+  transform: scale(1.06) rotate(-3deg);
+}
+
+.morph-icon-box {
+  position: relative;
+  width: 96px;
+  height: 46px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.doc-badge {
+  position: absolute;
+  width: 34px;
+  height: 42px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Sudut lipat kecil pada setiap ikon dokumen */
+.doc-badge::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  background: rgba(255, 255, 255, 0.35);
+  border-bottom-left-radius: 4px;
+}
+
+.pdf-c { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.word-c { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+.excel-c { background: linear-gradient(135deg, #22c55e, #15803d); }
+
+/* Posisi Awal: Dokumen asal di depan kiri, dokumen hasil mengintip di kanan */
+.src-doc {
+  left: 0;
+  z-index: 2;
+  transform: translateX(0) scale(1) rotate(0deg);
+}
+.dst-doc {
+  left: 48px;
+  z-index: 1;
+  opacity: 0.72;
+  transform: translateX(0) scale(0.88) rotate(4deg);
+}
+.morph-arrow {
+  position: absolute;
+  left: 36px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #94a3b8;
+  transition: transform 0.35s ease, color 0.35s ease;
+}
+
+/* Animasi Transisi Saat Kartu Diarahkan Kursor (Hover): File Asal mengecil ke belakang & File Hasil maju menjadi utama */
+.conv-card:hover .src-doc {
+  transform: translateX(-3px) scale(0.82) rotate(-6deg);
+  opacity: 0.55;
+  z-index: 1;
+}
+.conv-card:hover .dst-doc {
+  transform: translateX(-16px) scale(1.06) rotate(0deg);
+  opacity: 1;
+  z-index: 3;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
+}
+.conv-card:hover .morph-arrow {
+  transform: translateX(4px);
+  color: #0f172a;
+}
+/* Animasi Transisi Minimalis untuk 4 Kartu Alat Utama */
+.tool-anim-box {
+  position: relative;
+  width: 76px;
+  height: 46px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.mini-sheet {
+  position: absolute;
+  width: 34px;
+  height: 42px;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, box-shadow 0.3s ease;
+}
+.mini-sheet::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  background: rgba(255, 255, 255, 0.35);
+  border-bottom-left-radius: 4px;
+}
+
+.indigo-g { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+.red-g    { background: linear-gradient(135deg, #ef4444, #dc2626); }
+.purple-g { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+.teal-g   { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+
+/* 1. Edit PDF: Pena meluncur menulis garis di atas kertas */
+.edit-anim .mini-sheet { left: 0; gap: 4px; padding: 0 7px; align-items: flex-start; }
+.edit-anim .line-a { width: 18px; height: 2.5px; background: #fff; border-radius: 2px; transition: width 0.3s ease; }
+.edit-anim .line-b { width: 10px; height: 2.5px; background: rgba(255,255,255,0.7); border-radius: 2px; transition: width 0.35s ease; }
+.edit-anim .pen-nib {
+  position: absolute; left: 26px; bottom: 2px; width: 22px; height: 22px;
+  background: #ffffff; color: #1d4ed8; border-radius: 50%; font-size: 12px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 3px 8px rgba(29, 78, 216, 0.25);
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.card:hover .edit-anim .pen-nib { transform: translate(6px, -8px) rotate(-15deg) scale(1.1); }
+.card:hover .edit-anim .line-b { width: 19px; background: #ffffff; }
+
+/* 2. Gabung PDF: Dua lembar terpisah merapat menyatu */
+.merge-anim .m-left  { left: 0; z-index: 2; transform: rotate(-6deg); }
+.merge-anim .m-right { left: 32px; z-index: 1; opacity: 0.85; transform: rotate(6deg); }
+.card:hover .merge-anim .m-left  { transform: translateX(8px) rotate(0deg); }
+.card:hover .merge-anim .m-right { transform: translateX(-14px) rotate(0deg) scale(1.03); opacity: 1; z-index: 3; }
+
+/* 3. Pisah PDF: Satu dokumen terbelah menjadi dua */
+.split-anim .s-top { left: 6px; z-index: 2; transform: translateX(0) rotate(0deg); }
+.split-anim .s-bot { left: 10px; z-index: 1; opacity: 0.5; transform: translateX(0) scale(0.92); }
+.split-anim .split-cut {
+  position: absolute; left: 28px; z-index: 3; font-size: 13px; color: #6d28d9;
+  background: #ffffff; border-radius: 50%; width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  transition: transform 0.35s ease;
+}
+.card:hover .split-anim .s-top { transform: translateX(-6px) rotate(-6deg); }
+.card:hover .split-anim .s-bot { transform: translateX(26px) rotate(6deg) scale(0.96); opacity: 1; }
+.card:hover .split-anim .split-cut { transform: scale(1.18) rotate(-20deg); }
+
+/* 4. Kompres & Resize PDF: Bingkai luar mengecil memadatkan dokumen */
+.resize-frame {
+  width: 46px; height: 46px; border: 1.5px dashed #0d9488; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
+}
+.resize-anim .r-core { position: relative; width: 34px; height: 40px; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.card:hover .resize-frame { transform: scale(0.86); border-style: solid; }
+.card:hover .resize-anim .r-core { transform: scale(0.88); }
+.nav-right-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lang-select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.lang-select:hover, .lang-select:focus {
+  border-color: #2563eb;
+}
+/* Pratinjau Thumbnail & Drag-and-Drop Urutan Gabung PDF */
+.file-list li {
+  cursor: grab;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  user-select: none;
+}
+.file-list li:active {
+  cursor: grabbing;
+}
+.file-list li.dragging {
+  opacity: 0.45;
+  background: #eff6ff;
+  border-color: #3b82f6;
+}
+.file-list li.drag-over-item {
+  border: 2px dashed #2563eb;
+  background: #eff6ff;
+  transform: scale(1.01);
+}
+.merge-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.drag-grip {
+  color: #94a3b8;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  cursor: grab;
+  flex-shrink: 0;
+}
+.merge-thumb-wrap {
+  width: 44px;
+  height: 58px;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+}
+.merge-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.merge-thumb-loading {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+.merge-file-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.merge-file-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.merge-file-sub {
+  font-size: 12px;
+  color: #64748b;
+}
+/* =========================================================
+   STUDIO PISAH PDF ALA ILOVEPDF
+   ========================================================= */
+.split-studio-shell {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  background: #f1f3f6;
+  overflow: hidden;
+}
+
+.split-main-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.split-top-strip {
+  height: 54px;
+  background: #ffffff;
+  border-bottom: 1px solid #d1d5db;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.split-doc-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.split-pages-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 22px;
+  align-content: start;
+}
+
+.split-page-card {
+  position: relative;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 14px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+}
+
+.split-page-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1);
+}
+
+.split-page-card.selected {
+  border-color: #22c55e;
+  background: #f0fdf4;
+}
+
+.split-check-badge {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.split-page-card.selected .split-check-badge {
+  background: #22c55e;
+  transform: scale(1.06);
+}
+
+.split-range-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+.split-thumb-frame {
+  width: 132px;
+  height: 184px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.split-thumb-frame canvas {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+.split-page-num {
+  margin-top: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+}
+
+/* Sidebar Kanan Split Studio */
+.split-sidebar-right {
+  width: 310px;
+  min-width: 310px;
+  background: #ffffff;
+  border-left: 1px solid #d1d5db;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.split-sb-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: center;
+}
+.split-sb-header h3 {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.split-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.split-tab {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
+  border-bottom: 3px solid transparent;
+}
+.split-tab.active {
+  background: #ffffff;
+  color: #0f172a;
+  border-bottom-color: #22c55e;
+}
+.st-icon {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.split-panel-body {
+  flex: 1;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.split-sec-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 8px;
+}
+
+.split-pill-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.split-pill {
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+}
+.split-pill.active {
+  border-color: #e5322d;
+  background: #fef2f2;
+  color: #e5322d;
+}
+
+.split-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+}
+.split-checkbox-row input {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: #e5322d;
+}
+
+.split-range-card {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.split-range-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 6px;
+}
+.split-range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.split-range-inputs input {
+  width: 72px;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.btn-add-range {
+  width: 100%;
+  padding: 9px;
+  border: 1.5px dashed #e5322d;
+  background: #fff;
+  color: #e5322d;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-add-range:hover {
+  background: #fef2f2;
+}
+
+.split-sb-footer {
+  padding: 16px 18px;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.btn-split-action {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #e5322d;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(229, 50, 45, 0.28);
+}
+.btn-split-action:hover {
+  background: #dc2626;
+}
+.btn-split-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+/* Tampilan Kotak Range ala iLovePDF */
+.range-preview-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px;
+  padding: 28px;
+  overflow-y: auto;
+  flex: 1;
+  align-content: flex-start;
+}
+.range-group-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.range-group-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #475569;
+}
+.range-dashed-frame {
+  border: 1.5px dashed #94a3b8;
+  border-radius: 12px;
+  padding: 18px 22px;
+  background: rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.range-dots {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #64748b;
+  padding: 0 4px;
+}
+.range-mini-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 10px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+.range-mini-card .split-thumb-frame {
+  width: 118px;
+  height: 164px;
+}
+/* Sembunyikan pemilih bahasa saat pengguna berada di dalam fitur (bukan beranda) */
+body:has(#toolsView.hidden) #langSwitcher {
+  display: none !important;
+}
