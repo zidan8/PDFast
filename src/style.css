@@ -1186,3 +1186,30 @@ html, body {
 body:has(#toolsView.hidden) #langSwitcher {
   display: none !important;
 }
+
+.modal-subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; background: #f1f5f9; padding: 4px; border-radius: 8px; }
+.m-subtab { border: none; background: transparent; padding: 8px; border-radius: 6px; font-size: 13px; font-weight: 700; color: #475569; cursor: pointer; }
+.m-subtab.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.mini-upload-box { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 16px; text-align: center; background: #f8fafc; }
+.upload-asset-preview { max-width: 170px; max-height: 90px; margin: 10px auto 0 auto; display: block; object-fit: contain; border-radius: 6px; padding: 4px; border: 1px solid #cbd5e1; background: #fff; }
+.saved-assets-wrap { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+.saved-assets-title { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px; }
+.saved-assets-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-height: 115px; overflow-y: auto; }
+.saved-asset-item { position: relative; height: 52px; border: 1.5px solid #cbd5e1; border-radius: 7px; background: #fff; padding: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.saved-asset-item:hover { border-color: #2563eb; }
+.saved-asset-item img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.saved-asset-del { position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; border-radius: 50%; border: none; background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.saved-assets-empty { grid-column: 1 / -1; font-size: 12px; color: #94a3b8; text-align: center; padding: 6px 0; }
+
+/* Gagang Geser, Putar & Resize 4 Sudut ala MS Office */
+.pdf-obj { position: absolute; transform-origin: center center; }
+.pdf-obj.selected { outline: 1.5px solid #2563eb !important; border-radius: 3px; }
+.pdf-text-inner { outline: none; min-width: 20px; cursor: text; }
+.obj-drag-grip { position: absolute; top: -11px; left: -11px; width: 20px; height: 20px; background: #2563eb; color: #fff; border-radius: 4px; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: move; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 35; user-select: none; }
+.obj-rotate-handle { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: 20px; height: 20px; background: #fff; border: 1.5px solid #2563eb; color: #2563eb; border-radius: 50%; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: grab; box-shadow: 0 2px 5px rgba(0,0,0,0.15); z-index: 35; user-select: none; }
+.obj-resize-handle { position: absolute; width: 11px; height: 11px; background: #fff; border: 2px solid #2563eb; border-radius: 2px; z-index: 36; box-shadow: 0 1px 4px rgba(0,0,0,0.22); }
+.obj-resize-handle:hover { background: #2563eb; transform: scale(1.15); }
+.obj-resize-handle.nw { top: -6px; left: -6px; cursor: nwse-resize; }
+.obj-resize-handle.ne { top: -6px; right: -6px; cursor: nesw-resize; }
+.obj-resize-handle.sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.obj-resize-handle.se { bottom: -6px; right: -6px; cursor: nwse-resize; }

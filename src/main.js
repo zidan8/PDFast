@@ -836,11 +836,12 @@ async function renderEditorPage() {
     const fam = ((styleObj.fontFamily || '') + ' ' + fullFontName + ' ' + (internalFontObj?.fallbackName || '')).toLowerCase();
 
     let detectedFont = 'Helvetica';
-    if (/serif|times|georgia|garamond|cambria|roman/.test(fam)) {
-      detectedFont = 'TimesRoman';
-    } else if (/mono|courier|consolas|code/.test(fam)) {
-      detectedFont = 'Courier';
-    }
+    if (/times|roman|serif|cambria|garamond/.test(fam)) detectedFont = 'TimesRoman';
+    else if (/georgia/.test(fam)) detectedFont = 'Georgia';
+    else if (/calibri|segoe/.test(fam)) detectedFont = 'Calibri';
+    else if (/verdana/.test(fam)) detectedFont = 'Verdana';
+    else if (/tahoma/.test(fam)) detectedFont = 'Tahoma';
+    else if (/mono|courier|consolas|code/.test(fam)) detectedFont = 'Courier';
 
     const hasMatrixSkew = Math.abs(item.transform.at(2)) > 0.05;
     const isBold = Boolean(internalFontObj?.bold) || /bold|black|heavy|bd|700|demi|semibold/.test(fam);
@@ -1091,7 +1092,20 @@ hs.style.display = isCovered ? 'none' : 'block';
 });
 }
 renderOverlayObjects();
-}function renderOverlayObjects() {
+}function resolveFontCss(k) {
+  const m = {
+    TimesRoman: "'Times New Roman', Times, serif",
+    Helvetica: "Arial, Helvetica, sans-serif",
+    Calibri: "Calibri, 'Segoe UI', Arial, sans-serif",
+    Georgia: "Georgia, serif",
+    Verdana: "Verdana, Geneva, sans-serif",
+    Tahoma: "Tahoma, Geneva, sans-serif",
+    Courier: "'Courier New', Courier, monospace"
+  };
+  return m[k] || "Arial, Helvetica, sans-serif";
+}
+
+function renderOverlayObjects() {
   overlayLayer.innerHTML = '';
   const pageMeta = getActivePages().at(editorCurrentPageIdx);
   if (!pageMeta) return;
@@ -1099,131 +1113,114 @@ renderOverlayObjects();
   pageMeta.objects.forEach(obj => {
     const el = document.createElement('div');
     el.dataset.objId = obj.id;
-    el.className = 'pdf-obj' + (obj.id === selectedObjId ? ' selected' : '');
+    const isSel = (obj.id === selectedObjId);
+    el.className = 'pdf-obj' + (isSel ? ' selected' : '');
     el.style.left = obj.x + 'px';
     el.style.top = obj.y + 'px';
+    if (obj.customAngle) el.style.transform = 'rotate(' + obj.customAngle + 'deg)';
 
     if (obj.type === 'text') {
-      const resolvedFontFamily = obj.font === 'TimesRoman'
-        ? 'Times New Roman, Times, serif'
-        : (obj.font === 'Courier' ? 'Courier New, Courier, monospace' : 'Calibri, Arial, Helvetica, sans-serif');
-      el.style.fontSize = obj.size + 'px';
-      el.style.lineHeight = obj.isMultiLine ? '1.13' : '1.1';
-      el.style.color = obj.color;
-      el.style.fontWeight = obj.bold ? '700' : '400';
-      el.style.fontStyle = obj.italic ? 'italic' : 'normal';
-      el.style.textDecoration = obj.underline ? 'underline' : 'none';
-      el.style.fontFamily = resolvedFontFamily;
+      const inner = document.createElement('div');
+      inner.className = 'pdf-text-inner';
+      inner.style.fontSize = obj.size + 'px';
+      inner.style.lineHeight = obj.isMultiLine ? '1.13' : '1.15';
+      inner.style.color = obj.color;
+      inner.style.fontWeight = obj.bold ? '700' : '400';
+      inner.style.fontStyle = obj.italic ? 'italic' : 'normal';
+      inner.style.textDecoration = obj.underline ? 'underline' : 'none';
+      inner.style.fontFamily = resolveFontCss(obj.font);
+
       if (obj.isMultiLine) {
-        el.style.whiteSpace = 'normal';
-        el.style.wordWrap = 'break-word';
-        el.style.overflowWrap = 'break-word';
-        el.style.textAlign = 'justify';
-        if (obj.textRot === 90 || obj.textRot === 270) {
-          el.style.height = (obj.boxH || 200) + 'px';
-          el.style.minWidth = (obj.boxW || 24) + 'px';
-        } else {
-          el.style.width = (obj.boxW || 200) + 'px';
-        }
+        inner.style.whiteSpace = 'normal';
+        inner.style.wordWrap = 'break-word';
+        inner.style.textAlign = 'justify';
+        inner.style.width = (obj.boxW || 200) + 'px';
       } else {
-        el.style.whiteSpace = 'pre';
-        el.style.minWidth = '16px';
+        inner.style.whiteSpace = 'pre';
       }
 
-      if (obj.textRot === 90) {
-        el.style.writingMode = 'vertical-rl';
-      } else if (obj.textRot === 270) {
-        el.style.writingMode = 'vertical-rl';
-        el.style.transform = 'rotate(180deg)';
-      } else if (obj.textRot === 180) {
-        el.style.transform = 'rotate(180deg)';
-      }
-      el.style.outline = 'none';
-      el.contentEditable = 'true';
-      el.spellcheck = false;
-      if (obj.html) {
-        el.innerHTML = obj.html;
-      } else {
-        el.textContent = obj.text;
-      }
+      inner.contentEditable = 'true';
+      inner.spellcheck = false;
+      if (obj.html) inner.innerHTML = obj.html;
+      else inner.textContent = obj.text;
 
-      const focusAndSelectAll = (selectAll) => {
-        el.focus();
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        if (!selectAll) range.collapse(false);
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
+      const focusText = (selectAll) => {
+        inner.focus();
+        const r = document.createRange();
+        r.selectNodeContents(inner);
+        if (!selectAll) r.collapse(false);
+        const s = window.getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
       };
 
-      el.addEventListener('dblclick', (e) => {
-        e.stopPropagation();
-        selectedObjId = obj.id;
-        showInspector(obj);
-        focusAndSelectAll(true);
-      });
-
-      el.addEventListener('input', () => {
-        obj.text = el.innerText;
-        if (!el.querySelector('span') && (obj.bold || obj.italic)) {
-          el.style.fontWeight = obj.bold ? '700' : '400';
-          el.style.fontStyle = obj.italic ? 'italic' : 'normal';
+      inner.addEventListener('dblclick', (e) => { e.stopPropagation(); focusText(true); });
+      inner.addEventListener('input', () => {
+        obj.text = inner.innerText;
+        inner.style.fontSize = obj.size + 'px';
+        inner.style.fontFamily = resolveFontCss(obj.font);
+        inner.style.color = obj.color;
+        if (!inner.querySelector('span')) {
+          inner.style.fontWeight = obj.bold ? '700' : '400';
+          inner.style.fontStyle = obj.italic ? 'italic' : 'normal';
         }
-        obj.html = el.innerHTML;
-
-        // Perbarui tinggi/lebar whiteout otomatis jika paragraf bertambah baris saat diketik
+        obj.html = inner.innerHTML;
         if (obj.pairedWoId) {
-          const curPage = getActivePages().at(editorCurrentPageIdx);
-          const woObj = curPage ? curPage.objects.find(o => o.id === obj.pairedWoId) : null;
-          if (woObj) {
-            woObj.w = Math.max(woObj.w, el.offsetWidth + 3);
-            woObj.h = Math.max(woObj.h, el.offsetHeight + 2);
-            const woEl = overlayLayer.querySelector('[data-obj-id="' + woObj.id + '"]');
-            if (woEl) {
-              woEl.style.width = woObj.w + 'px';
-              woEl.style.height = woObj.h + 'px';
-            }
+          const cp = getActivePages().at(editorCurrentPageIdx);
+          const wo = cp ? cp.objects.find(o => o.id === obj.pairedWoId) : null;
+          if (wo) {
+            wo.w = Math.max(wo.w, el.offsetWidth + 3);
+            wo.h = Math.max(wo.h, el.offsetHeight + 2);
+            const woEl = overlayLayer.querySelector('[data-obj-id="' + wo.id + '"]');
+            if (woEl) { woEl.style.width = wo.w + 'px'; woEl.style.height = wo.h + 'px'; }
           }
         }
       });
 
-      el.addEventListener('blur', () => {
-        const curPage = getActivePages().at(editorCurrentPageIdx);
-        if (!curPage) return;
-
-        // Jika teks berasal dari PDF asli dan isinya tidak diubah, hapus kotak edit agar kembali seperti aslinya
+      inner.addEventListener('blur', (e) => {
+        const cp = getActivePages().at(editorCurrentPageIdx);
+        if (!cp) return;
+        if (e.relatedTarget && e.relatedTarget.closest('.studio-sidebar-right')) { obj.origText = undefined; return; }
         if (obj.origText !== undefined && obj.text.trim() === obj.origText.trim()) {
-          curPage.objects = curPage.objects.filter(o => o.id !== obj.id && o.id !== obj.pairedWoId);
-          if (selectedObjId === obj.id) {
-            selectedObjId = null;
-            showInspector(null);
-          }
-          // Sembunyikan kotak biru pada teks asli yang sudah diganti oleh objek editan
-  const pageMetaCur = getActivePages().at(editorCurrentPageIdx);
-  if (pageMetaCur) {
-    const editedWos = pageMetaCur.objects.filter(o => o.type === 'whiteout');
-    detectedTextLayer.querySelectorAll('.pdf-text-hotspot').forEach(hs => {
-      const hx = parseFloat(hs.style.left);
-      const hy = parseFloat(hs.style.top);
-      const isCovered = editedWos.some(w => Math.abs(w.x - hx) < 6 && Math.abs(w.y - hy) < 6);
-      hs.style.display = isCovered ? 'none' : 'block';
-    });
-  }
-  renderOverlayObjects();
+          cp.objects = cp.objects.filter(o => o.id !== obj.id && o.id !== obj.pairedWoId);
+          if (selectedObjId === obj.id) { selectedObjId = null; showInspector(null); }
+          renderOverlayObjects();
           return;
         }
-
-        // Jika teks benar-benar diubah dari versi tersimpan terakhir, catat ke riwayat
+        obj.origText = undefined;
         if (obj.lastCommittedText !== obj.text) {
           obj.lastCommittedText = obj.text;
           recordHistory('Edit teks: "' + obj.text.substring(0, 18) + '"');
         }
       });
 
-      if (obj.autoFocusInline) {
-        delete obj.autoFocusInline;
-        setTimeout(() => focusAndSelectAll(true), 25);
+      el.appendChild(inner);
+      if (obj.autoFocusInline) { delete obj.autoFocusInline; setTimeout(() => focusText(true), 25); }
+
+      if (isSel) {
+        ['nw', 'ne', 'sw', 'se'].forEach(c => {
+          const hnd = document.createElement('div');
+          hnd.className = 'obj-resize-handle ' + c;
+          hnd.addEventListener('mousedown', (ev) => {
+            ev.stopPropagation(); ev.preventDefault();
+            const sx = ev.clientX, ow = obj.boxW || el.offsetWidth || 120, os = obj.size || 14;
+            let chg = false;
+            const onMv = (m) => {
+              const dx = m.clientX - sx;
+              const nw = Math.max(40, Math.round(ow + (c.includes('e') ? dx : -dx)));
+              const ns = Math.max(8, Math.min(96, Math.round(os * (nw / Math.max(40, ow)))));
+              chg = true; obj.boxW = nw; obj.isMultiLine = true; obj.size = ns;
+              inner.style.width = nw + 'px'; inner.style.whiteSpace = 'normal'; inner.style.fontSize = ns + 'px';
+              if (propSizeInput) propSizeInput.value = String(ns);
+            };
+            const onUp = () => {
+              window.removeEventListener('mousemove', onMv); window.removeEventListener('mouseup', onUp);
+              if (chg) recordHistory('Ubah ukuran teks (' + obj.size + 'px)');
+            };
+            window.addEventListener('mousemove', onMv); window.addEventListener('mouseup', onUp);
+          });
+          el.appendChild(hnd);
+        });
       }
     } else if (obj.type === 'whiteout') {
       el.classList.add('pdf-obj-whiteout');
@@ -1231,55 +1228,106 @@ renderOverlayObjects();
       el.style.height = obj.h + 'px';
     } else if (obj.type === 'image') {
       el.style.width = obj.w + 'px';
+      if (obj.h) el.style.height = obj.h + 'px';
       const img = document.createElement('img');
       img.src = obj.dataUrl;
+      img.style.cssText = 'width:100%;height:100%;display:block;';
+      img.draggable = false;
       el.appendChild(img);
+
+      if (isSel) {
+        ['nw', 'ne', 'sw', 'se'].forEach(c => {
+          const hnd = document.createElement('div');
+          hnd.className = 'obj-resize-handle ' + c;
+          hnd.addEventListener('mousedown', (ev) => {
+            ev.stopPropagation(); ev.preventDefault();
+            const sx = ev.clientX, sy = ev.clientY, ox = obj.x, oy = obj.y;
+            const ow = obj.w || el.offsetWidth || 120, oh = obj.h || el.offsetHeight || 60;
+            const asp = obj.aspect || (ow / Math.max(1, oh));
+            let chg = false;
+            const onMv = (m) => {
+              const dx = m.clientX - sx, dy = m.clientY - sy;
+              let nw = c.includes('e') ? Math.max(24, ow + dx) : Math.max(24, ow - dx);
+              let nx = c.includes('e') ? ox : ox + (ow - nw);
+              let nh = m.shiftKey ? (c.includes('s') ? Math.max(16, oh + dy) : Math.max(16, oh - dy)) : Math.max(16, Math.round(nw / asp));
+              let ny = c.includes('n') ? oy + (oh - nh) : oy;
+              chg = true; obj.w = Math.round(nw); obj.h = Math.round(nh); obj.x = Math.max(0, Math.round(nx)); obj.y = Math.max(0, Math.round(ny));
+              el.style.width = obj.w + 'px'; el.style.height = obj.h + 'px'; el.style.left = obj.x + 'px'; el.style.top = obj.y + 'px';
+              if (propWidthInput) propWidthInput.value = String(obj.w);
+            };
+            const onUp = () => {
+              window.removeEventListener('mousemove', onMv); window.removeEventListener('mouseup', onUp);
+              if (chg) recordHistory('Ubah ukuran objek (' + obj.w + '×' + obj.h + 'px)');
+            };
+            window.addEventListener('mousemove', onMv); window.addEventListener('mouseup', onUp);
+          });
+          el.appendChild(hnd);
+        });
+      }
     }
 
-    el.addEventListener('mousedown', (e) => {
-      e.stopPropagation();
-
-      // Update seleksi visual tanpa merender ulang DOM agar fokus kursor tidak hilang
-      if (selectedObjId !== obj.id) {
-        selectedObjId = obj.id;
-        overlayLayer.querySelectorAll('.pdf-obj').forEach(node => {
-          node.classList.toggle('selected', node.dataset.objId === obj.id);
-        });
-        showInspector(obj);
-      }
-
-      // Jika elemen teks diklik, langsung aktifkan kursor ketik (kecuali jika diseret dari tepi)
-      if (obj.type === 'text') {
-        el.focus();
-        return;
-      }
-
-      const startX = e.clientX;
-      const startY = e.clientY;
-      const origX = obj.x;
-      const origY = obj.y;
-      let moved = false;
-
-      const onMove = (mv) => {
-        const dx = mv.clientX - startX;
-        const dy = mv.clientY - startY;
-        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
-        obj.x = Math.max(0, origX + dx);
-        obj.y = Math.max(0, origY + dy);
-        el.style.left = obj.x + 'px';
-        el.style.top = obj.y + 'px';
-      };
-      const onUp = () => {
-        window.removeEventListener('mousemove', onMove);
-        window.removeEventListener('mouseup', onUp);
-        if (moved) recordHistory('Geser posisi objek');
-      };
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onUp);
-    });
-
-    overlayLayer.appendChild(el);
-  });
+    if (isSel && obj.type !== 'whiteout') {
+      const grip = document.createElement('div');
+      grip.className = 'obj-drag-grip';
+      grip.textContent = '✥';
+      grip.addEventListener('mousedown', (ev) => {
+        ev.stopPropagation(); ev.preventDefault();
+        const sx = ev.clientX, sy = ev.clientY, ox = obj.x, oy = obj.y;
+        let moved = false;
+        const onMv = (m) => {
+          const dx = m.clientX - sx, dy = m.clientY - sy;
+          if (Math.abs(dx) > 1 || Math.abs(dy) > 1) moved = true;
+          obj.x = Math.max(0, ox + dx); obj.y = Math.max(0, oy + dy);
+          el.style.left = obj.x + 'px'; el.style.top = obj.y + 'px';
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMv); window.removeEventListener('mouseup', onUp);
+          if (moved) recordHistory('Geser posisi objek');
+        };
+        window.addEventListener('mousemove', onMv); window.addEventListener('mouseup', onUp);
+      });
+el.appendChild(grip);
+const rot = document.createElement('div');
+rot.className = 'obj-rotate-handle';
+rot.textContent = '↻';
+rot.addEventListener('mousedown', (ev) => {
+ev.stopPropagation(); ev.preventDefault();
+const r = el.getBoundingClientRect();
+const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+const onMv = (m) => {
+const deg = Math.round((Math.atan2(m.clientY - cy, m.clientX - cx) * (180 / Math.PI)) + 90);
+obj.customAngle = deg;
+el.style.transform = 'rotate(' + deg + 'deg)';
+};
+const onUp = () => {
+window.removeEventListener('mousemove', onMv); window.removeEventListener('mouseup', onUp);
+recordHistory('Putar objek (' + (obj.customAngle || 0) + '°)');
+};
+window.addEventListener('mousemove', onMv); window.addEventListener('mouseup', onUp);
+});
+el.appendChild(rot);
+}
+el.addEventListener('mousedown', (e) => {
+e.stopPropagation();
+if (selectedObjId !== obj.id) { selectEditorObject(obj.id); return; }
+if (obj.type !== 'text' || e.target === el) {
+const sx = e.clientX, sy = e.clientY, ox = obj.x, oy = obj.y;
+let moved = false;
+const onMv = (m) => {
+const dx = m.clientX - sx, dy = m.clientY - sy;
+if (Math.abs(dx) > 2 || Math.abs(dy) > 2) moved = true;
+obj.x = Math.max(0, ox + dx); obj.y = Math.max(0, oy + dy);
+el.style.left = obj.x + 'px'; el.style.top = obj.y + 'px';
+};
+const onUp = () => {
+window.removeEventListener('mousemove', onMv); window.removeEventListener('mouseup', onUp);
+if (moved) recordHistory('Geser posisi objek');
+};
+window.addEventListener('mousemove', onMv); window.addEventListener('mouseup', onUp);
+}
+});
+overlayLayer.appendChild(el);
+});
 }
 detectedTextLayer.addEventListener('mousedown', () => {
 selectedObjId = null;
@@ -1510,7 +1558,7 @@ pageMeta.objects.push({ id, type: 'text', x: 90, y: 110, text: 'Teks Baru', font
 recordHistory('Tambah kotak teks baru');
 selectEditorObject(id);
 });
-document.getElementById('toolWhiteoutBtn').addEventListener('click', () => {
+document.getElementById('toolWhiteoutBtn')?.addEventListener('click', () => {
 const pageMeta = getActivePages().at(editorCurrentPageIdx);
 if (!pageMeta) return;
 const id = 'obj_' + Date.now();
@@ -1548,92 +1596,157 @@ const signModal = document.getElementById('signModal');
 const signPadCanvas = document.getElementById('signPadCanvas');
 const signCtx = signPadCanvas.getContext('2d');
 let isSigning = false;
+let signMode = 'draw';
+let uploadedSignUrl = null;
 signCtx.strokeStyle = '#0f172a';
 signCtx.lineWidth = 2.6;
 signCtx.lineCap = 'round';
+function getSavedList(key) {
+try {
+const arr = JSON.parse(localStorage.getItem(key) || '[]');
+return Array.isArray(arr) ? arr : [];
+} catch (_) { return []; }
+}
+function saveToHistory(key, url) {
+if (!url) return;
+let arr = getSavedList(key).filter(x => x !== url);
+arr.unshift(url);
+if (arr.length > 8) arr = arr.slice(0, 8);
+try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
+}
+function placeImageAsset(url, w, x, y, label) {
+const img = new Image();
+img.onload = () => {
+const pm = getActivePages().at(editorCurrentPageIdx);
+if (!pm) return;
+const id = 'obj_' + Date.now();
+const asp = (img.width && img.height) ? (img.width / img.height) : 2.2;
+pm.objects.push({ id, type: 'image', x, y, w, h: Math.round(w / asp), aspect: asp, dataUrl: url });
+recordHistory(label);
+selectEditorObject(id);
+};
+img.src = url;
+}
+function renderAssetGrid(key, gridId, onPick) {
+const grid = document.getElementById(gridId);
+if (!grid) return;
+grid.innerHTML = '';
+const list = getSavedList(key);
+if (list.length === 0) {
+grid.innerHTML = 'Belum ada riwayat tersimpan';
+return;
+}
+list.forEach((url, idx) => {
+const item = document.createElement('div');
+item.className = 'saved-asset-item';
+const img = document.createElement('img');
+img.src = url;
+const del = document.createElement('button');
+del.className = 'saved-asset-del';
+del.textContent = '×';
+del.onclick = (e) => {
+e.stopPropagation();
+const next = getSavedList(key).filter((_, i) => i !== idx);
+localStorage.setItem(key, JSON.stringify(next));
+renderAssetGrid(key, gridId, onPick);
+};
+item.append(img, del);
+item.onclick = () => onPick(url);
+grid.appendChild(item);
+});
+}
 signPadCanvas.addEventListener('mousedown', (e) => {
 isSigning = true;
-const rect = signPadCanvas.getBoundingClientRect();
+const r = signPadCanvas.getBoundingClientRect();
 signCtx.beginPath();
-signCtx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+signCtx.moveTo(e.clientX - r.left, e.clientY - r.top);
 });
 signPadCanvas.addEventListener('mousemove', (e) => {
 if (!isSigning) return;
-const rect = signPadCanvas.getBoundingClientRect();
-signCtx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+const r = signPadCanvas.getBoundingClientRect();
+signCtx.lineTo(e.clientX - r.left, e.clientY - r.top);
 signCtx.stroke();
 });
 window.addEventListener('mouseup', () => { isSigning = false; });
-document.getElementById('toolSignBtn').addEventListener('click', () => {
+document.getElementById('tabDrawSignBtn')?.addEventListener('click', () => {
+signMode = 'draw';
+document.getElementById('tabDrawSignBtn')?.classList.add('active');
+document.getElementById('tabUploadSignBtn')?.classList.remove('active');
+document.getElementById('panelDrawSign')?.classList.remove('hidden');
+document.getElementById('panelUploadSign')?.classList.add('hidden');
+document.getElementById('clearSignBtn')?.classList.remove('hidden');
+});
+document.getElementById('tabUploadSignBtn')?.addEventListener('click', () => {
+signMode = 'upload';
+document.getElementById('tabUploadSignBtn')?.classList.add('active');
+document.getElementById('tabDrawSignBtn')?.classList.remove('active');
+document.getElementById('panelUploadSign')?.classList.remove('hidden');
+document.getElementById('panelDrawSign')?.classList.add('hidden');
+document.getElementById('clearSignBtn')?.classList.add('hidden');
+});
+document.getElementById('chooseSignPngBtn')?.addEventListener('click', () => document.getElementById('signPngFileInput')?.click());
+document.getElementById('signPngFileInput')?.addEventListener('change', (e) => {
+const f = e.target.files?.item(0);
+if (!f) return;
+const reader = new FileReader();
+reader.onload = () => {
+uploadedSignUrl = reader.result;
+const prev = document.getElementById('signUploadPreview');
+if (prev) { prev.src = uploadedSignUrl; prev.classList.remove('hidden'); }
+};
+reader.readAsDataURL(f);
+e.target.value = '';
+});
+document.getElementById('toolSignBtn')?.addEventListener('click', () => {
 signCtx.clearRect(0, 0, signPadCanvas.width, signPadCanvas.height);
+uploadedSignUrl = null;
+document.getElementById('signUploadPreview')?.classList.add('hidden');
+renderAssetGrid('pdfast_saved_signs', 'savedSignsGrid', (url) => {
+signModal.classList.add('hidden');
+placeImageAsset(url, 175, 140, 260, 'Tempel TTD dari riwayat');
+});
 signModal.classList.remove('hidden');
 });
-document.getElementById('clearSignBtn').addEventListener('click', () => {
-signCtx.clearRect(0, 0, signPadCanvas.width, signPadCanvas.height);
-});
-document.getElementById('cancelSignBtn').addEventListener('click', () => signModal.classList.add('hidden'));
-document.getElementById('applySignBtn').addEventListener('click', () => {
-const dataUrl = signPadCanvas.toDataURL('image/png');
-const pageMeta = getActivePages().at(editorCurrentPageIdx);
-const id = 'obj_' + Date.now();
-const aspect = signPadCanvas.width / signPadCanvas.height;
-pageMeta.objects.push({
-id, type: 'image', x: 140, y: 260,
-w: 180, h: Math.round(180 / aspect), aspect,
-dataUrl
-});
+document.getElementById('clearSignBtn')?.addEventListener('click', () => signCtx.clearRect(0, 0, signPadCanvas.width, signPadCanvas.height));
+document.getElementById('cancelSignBtn')?.addEventListener('click', () => signModal.classList.add('hidden'));
+document.getElementById('applySignBtn')?.addEventListener('click', () => {
+const url = signMode === 'upload' ? uploadedSignUrl : signPadCanvas.toDataURL('image/png');
+if (!url) { alert('Pilih file PNG TTD terlebih dahulu.'); return; }
+saveToHistory('pdfast_saved_signs', url);
 signModal.classList.add('hidden');
-recordHistory('Tambahkan Tanda Tangan (TTD)');
-selectEditorObject(id);
+placeImageAsset(url, 175, 140, 260, 'Tambahkan Tanda Tangan (TTD)');
 });
+// Modal Stempel (Khusus Upload PNG Transparan + Riwayat)
 const stampModal = document.getElementById('stampModal');
-document.getElementById('toolStampBtn').addEventListener('click', () => stampModal.classList.remove('hidden'));
-document.getElementById('cancelStampBtn').addEventListener('click', () => stampModal.classList.add('hidden'));
-document.getElementById('applyStampBtn').addEventListener('click', () => {
-const text = document.getElementById('stampTextInput').value.trim() || 'APPROVED';
-const color = document.getElementById('stampColorSelect').value;
-const shape = document.getElementById('stampShapeSelect').value;
-const stCanvas = document.createElement('canvas');
-stCanvas.width = 280;
-stCanvas.height = shape === 'circle' ? 280 : 110;
-const sCtx = stCanvas.getContext('2d');
-sCtx.save();
-sCtx.translate(stCanvas.width / 2, stCanvas.height / 2);
-sCtx.rotate(-0.14);
-sCtx.strokeStyle = color;
-sCtx.fillStyle = color;
-sCtx.lineWidth = 5;
-if (shape === 'circle') {
-sCtx.beginPath();
-sCtx.arc(0, 0, 115, 0, Math.PI * 2);
-sCtx.stroke();
-sCtx.lineWidth = 2;
-sCtx.beginPath();
-sCtx.arc(0, 0, 105, 0, Math.PI * 2);
-sCtx.stroke();
-} else {
-sCtx.strokeRect(-125, -40, 250, 80);
-sCtx.lineWidth = 2;
-sCtx.strokeRect(-119, -34, 238, 68);
-}
-sCtx.font = 'bold 20px Arial, sans-serif';
-sCtx.textAlign = 'center';
-sCtx.textBaseline = 'middle';
-sCtx.fillText(text.toUpperCase(), 0, 0, 220);
-sCtx.restore();
-const dataUrl = stCanvas.toDataURL('image/png');
-const pageMeta = getActivePages().at(editorCurrentPageIdx);
-const id = 'obj_' + Date.now();
-const aspect = stCanvas.width / stCanvas.height;
-const w = shape === 'circle' ? 130 : 170;
-pageMeta.objects.push({
-id, type: 'image', x: 160, y: 180,
-w, h: Math.round(w / aspect), aspect,
-dataUrl
+let uploadedStampUrl = null;
+document.getElementById('chooseStampPngBtn')?.addEventListener('click', () => document.getElementById('stampPngFileInput')?.click());
+document.getElementById('stampPngFileInput')?.addEventListener('change', (e) => {
+const f = e.target.files?.item(0);
+if (!f) return;
+const reader = new FileReader();
+reader.onload = () => {
+uploadedStampUrl = reader.result;
+const prev = document.getElementById('stampUploadPreview');
+if (prev) { prev.src = uploadedStampUrl; prev.classList.remove('hidden'); }
+};
+reader.readAsDataURL(f);
+e.target.value = '';
 });
+document.getElementById('toolStampBtn')?.addEventListener('click', () => {
+uploadedStampUrl = null;
+document.getElementById('stampUploadPreview')?.classList.add('hidden');
+renderAssetGrid('pdfast_saved_stamps', 'savedStampsGrid', (url) => {
 stampModal.classList.add('hidden');
-recordHistory('Tambahkan Stempel: ' + text);
-selectEditorObject(id);
+placeImageAsset(url, 150, 160, 180, 'Tempel Stempel dari riwayat');
+});
+stampModal.classList.remove('hidden');
+});
+document.getElementById('cancelStampBtn')?.addEventListener('click', () => stampModal.classList.add('hidden'));
+document.getElementById('applyStampBtn')?.addEventListener('click', () => {
+if (!uploadedStampUrl) { alert('Pilih file PNG stempel terlebih dahulu atau klik dari riwayat.'); return; }
+saveToHistory('pdfast_saved_stamps', uploadedStampUrl);
+stampModal.classList.add('hidden');
+placeImageAsset(uploadedStampUrl, 150, 160, 180, 'Tempel Stempel PNG');
 });
 // Simpan & Unduh PDF Hasil Editan
 document.getElementById('saveEditedPdfBtn').addEventListener('click', async () => {

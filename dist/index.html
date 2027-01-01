@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PDFast - Studio Editor & Konverter PDF Office</title>
   <script type="module" crossorigin src="/main.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/main-DYt5v2j-.css">
+  <link rel="stylesheet" crossorigin href="/assets/main-etpTZD-Y.css">
 </head>
 <body>
   <header id="mainNavbar" class="navbar">
@@ -242,7 +242,7 @@
         <button id="toolAddTextBtn" class="ribbon-btn" title="Tambah Kotak Teks Baru"><span class="r-icon">A+</span><span>Add Text</span></button>
         <button id="toolAddImgBtn" class="ribbon-btn" title="Sisipkan Gambar / Foto"><span class="r-icon">🖼</span><span>Add Image</span></button>
         <input type="file" id="editorImgInput" accept="image/png,image/jpeg" hidden />
-        <button id="toolWhiteoutBtn" class="ribbon-btn" title="Tutup Area / Whiteout"><span class="r-icon">▭</span><span>Whiteout</span></button>
+        
         <button id="toolSignBtn" class="ribbon-btn" title="Buat Tanda Tangan Digital"><span class="r-icon">✍</span><span>TTD</span></button>
         <button id="toolStampBtn" class="ribbon-btn" title="Tambah Stempel Kantor"><span class="r-icon">✪</span><span>Stempel</span></button>
       </div>
@@ -302,9 +302,13 @@
             <div class="prop-group">
               <label>Font</label>
               <select id="propFontSelect" class="insp-select">
-                <option value="Helvetica">Helvetica / Arial</option>
                 <option value="TimesRoman">Times New Roman</option>
-                <option value="Courier">Courier Mono</option>
+                <option value="Helvetica">Arial / Helvetica</option>
+                <option value="Calibri">Calibri</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Tahoma">Tahoma</option>
+                <option value="Courier">Courier New (Mono)</option>
               </select>
             </div>
             <div class="prop-group">
@@ -348,43 +352,58 @@
   </section>
 
   <div id="signModal" class="modal hidden">
-    <div class="modal-box">
-      <h3>Gambar Tanda Tangan Digital</h3>
-      <p>Goreskan tanda tangan Anda pada area di bawah ini:</p>
-      <canvas id="signPadCanvas" width="410" height="150" class="sign-pad"></canvas>
+    <div class="modal-box" style="max-width:450px;">
+      <h3>Tanda Tangan Digital (TTD)</h3>
+      <div class="modal-subtabs">
+        <button type="button" id="tabDrawSignBtn" class="m-subtab active">✍ Gambar TTD</button>
+        <button type="button" id="tabUploadSignBtn" class="m-subtab">📁 Upload PNG Transparan</button>
+      </div>
+
+      <div id="panelDrawSign">
+        <p style="margin-bottom:8px;">Goreskan tanda tangan Anda pada area di bawah ini:</p>
+        <canvas id="signPadCanvas" width="400" height="135" class="sign-pad"></canvas>
+      </div>
+
+      <div id="panelUploadSign" class="hidden">
+        <div class="mini-upload-box">
+          <input type="file" id="signPngFileInput" accept="image/png,image/webp" hidden />
+          <button type="button" id="chooseSignPngBtn" class="btn-secondary" style="margin:0;">Pilih File PNG TTD</button>
+          <p style="font-size:12px;color:#64748b;margin-top:6px;">Gunakan format PNG berlatar transparan</p>
+          <img id="signUploadPreview" class="upload-asset-preview hidden" alt="Preview TTD" />
+        </div>
+      </div>
+
+      <div class="saved-assets-wrap">
+        <div class="saved-assets-title">Riwayat TTD Tersimpan (Klik untuk langsung tempel):</div>
+        <div id="savedSignsGrid" class="saved-assets-grid"></div>
+      </div>
+
       <div class="modal-actions">
-        <button id="clearSignBtn" class="btn-secondary">Hapus Ulang</button>
-        <button id="cancelSignBtn" class="btn-secondary">Batal</button>
-        <button id="applySignBtn" class="btn-primary" style="padding:8px 18px;font-size:14px;margin:0;">Tempelkan</button>
+        <button type="button" id="clearSignBtn" class="btn-secondary">Hapus Ulang</button>
+        <button type="button" id="cancelSignBtn" class="btn-secondary">Batal</button>
+        <button type="button" id="applySignBtn" class="btn-primary" style="padding:8px 18px;font-size:14px;margin:0;">Tempelkan</button>
       </div>
     </div>
   </div>
 
   <div id="stampModal" class="modal hidden">
-    <div class="modal-box">
-      <h3>Buat Stempel Kantor</h3>
-      <div class="form-group">
-        <label>Teks Stempel:</label>
-        <input type="text" id="stampTextInput" class="form-control" value="APPROVED / LUNAS" />
+    <div class="modal-box" style="max-width:440px;">
+      <h3>Stempel Kantor (PNG Transparan)</h3>
+      <div class="mini-upload-box">
+        <input type="file" id="stampPngFileInput" accept="image/png,image/webp" hidden />
+        <button type="button" id="chooseStampPngBtn" class="btn-primary" style="padding:9px 18px;font-size:14px;margin:0;">📁 Pilih File PNG Stempel</button>
+        <p style="font-size:12px;color:#64748b;margin-top:8px;">Gunakan gambar stempel berlatar transparan (.PNG)</p>
+        <img id="stampUploadPreview" class="upload-asset-preview hidden" alt="Preview Stempel" />
       </div>
-      <div class="form-group">
-        <label>Warna Tinta:</label>
-        <select id="stampColorSelect" class="form-control">
-          <option value="#dc2626">Merah Stempel</option>
-          <option value="#1d4ed8">Biru Stempel</option>
-          <option value="#047857">Hijau Lunas</option>
-        </select>
+
+      <div class="saved-assets-wrap">
+        <div class="saved-assets-title">Riwayat Stempel Tersimpan (Klik untuk langsung tempel):</div>
+        <div id="savedStampsGrid" class="saved-assets-grid"></div>
       </div>
-      <div class="form-group">
-        <label>Bentuk Bingkai:</label>
-        <select id="stampShapeSelect" class="form-control">
-          <option value="rect">Kotak Persegi Panjang</option>
-          <option value="circle">Lingkaran Resmi</option>
-        </select>
-      </div>
+
       <div class="modal-actions">
-        <button id="cancelStampBtn" class="btn-secondary">Batal</button>
-        <button id="applyStampBtn" class="btn-primary" style="padding:8px 18px;font-size:14px;margin:0;">Tempel Stempel</button>
+        <button type="button" id="cancelStampBtn" class="btn-secondary">Batal</button>
+        <button type="button" id="applyStampBtn" class="btn-primary" style="padding:8px 18px;font-size:14px;margin:0;">Tempel Stempel</button>
       </div>
     </div>
   </div>
