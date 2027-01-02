@@ -1,0 +1,51 @@
+﻿/* PDFAST_RIGHT_PANEL_UNIFIED */
+[data-pdfast-right-panel="1"] {
+  position: fixed !important;
+  top: var(--pdfast-top, 56px) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: auto !important;
+  width: 340px !important;
+  min-width: 340px !important;
+  max-width: 340px !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  transform: none !important;
+  z-index: 9999 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  background: #fff !important;
+  border-left: 1px solid #cbd5e1 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+[data-pdfast-right-panel="1"] > * {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  transform: none !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+[data-pdfast-right-wrap="1"] {
+  position: fixed !important;
+  top: var(--pdfast-top, 56px) !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: auto !important;
+  width: 340px !important;
+  max-width: 340px !important;
+  z-index: 9999 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  background: #fff !important;
+  border-left: 1px solid #cbd5e1 !important;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}

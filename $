@@ -1,0 +1,62 @@
+﻿(() => {
+  if (window.__pdfastDockV2) return;
+  window.__pdfastDockV2 = true;
+
+  const style = document.createElement("style");
+  style.id = "pdfast-dock-v2-style";
+  style.textContent = `
+    html, body, #app, #root { max-width: 100vw !important; overflow-x: hidden !important; }
+    .pdfast-dock-right-v2 {
+      margin-left: auto !important;
+      order: 99999 !important;
+      grid-column: -1 !important;
+      flex: 0 0 360px !important;
+      width: 360px !important;
+      max-width: 35vw !important;
+      align-self: stretch !important;
+    }
+  `;
+  (document.head || document.documentElement).appendChild(style);
+
+  const dock = () => {
+    const targets = [...document.querySelectorAll("h1,h2,h3,h4,aside,section,div")].filter(el => {
+      const t = (el.textContent || "").trim();
+      return (t.startsWith("Edit PDF") || t.includes("Riwayat Edit")) && el.offsetParent !== null;
+    });
+    for (const seed of targets) {
+      let cur = seed;
+      for (let i = 0; i < 7 && cur && cur.parentElement; i++) {
+        const p = cur.parentElement;
+        const r = cur.getBoundingClientRect();
+        const pr = p.getBoundingClientRect();
+        if (r.width >= 220 && r.width <= pr.width * 0.55 && pr.width >= 700) {
+          const cs = getComputedStyle(p);
+          if (cs.display === "grid") {
+            const cols = cs.gridTemplateColumns.split(" ").filter(Boolean);
+            if (cols.length >= 2) p.style.setProperty("grid-template-columns", "220px minmax(0,1fr) 360px", "important");
+          } else {
+            p.style.setProperty("display", "flex", "important");
+            p.style.setProperty("align-items", "stretch", "important");
+          }
+          cur.classList.add("pdfast-dock-right-v2");
+          for (const sib of p.children) {
+            if (sib !== cur && !sib.classList.contains("pdfast-dock-right-v2")) {
+              const sr = sib.getBoundingClientRect();
+              if (sr.width > 260 && sr.left >= r.left - 5) {
+                sib.style.setProperty("flex", "1 1 auto", "important");
+                sib.style.setProperty("min-width", "0", "important");
+              }
+            }
+          }
+          return;
+        }
+        cur = p;
+      }
+    }
+  };
+
+  new MutationObserver(dock).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("resize", dock);
+  setInterval(dock, 400);
+  dock();
+})();

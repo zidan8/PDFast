@@ -251,11 +251,46 @@ cursor: move;
 border: 1.5px dashed transparent;
 padding: 2px;
 }
-.pdf-obj:hover, .pdf-obj.selected {
-border-color: #2563eb;
-background: rgba(37, 99, 235, 0.06);
+.pdf-obj.selected {
+  outline: 2px solid #10b981;
+  cursor: move;
 }
-.pdf-obj-whiteout { background: #ffffff; border: 1px solid #cbd5e1; }
+
+/* Handle Kontrol Objek */
+.obj-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #10b981;
+  border: 1px solid white;
+  border-radius: 50%;
+  display: none !important;
+  z-index: 100;
+}
+
+.pdf-obj.selected .obj-handle { display: block; }
+
+.handle-nw { top: -5px; left: -5px; cursor: nw-resize; }
+.handle-ne { top: -5px; right: -5px; cursor: ne-resize; }
+.handle-sw { bottom: -5px; left: -5px; cursor: sw-resize; }
+.handle-se { bottom: -5px; right: -5px; cursor: se-resize; }
+
+.handle-rot {
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0ea5e9;
+  cursor: crosshair;
+}
+.handle-rot::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 4px;
+  width: 1px;
+  height: 15px;
+  background: #0ea5e9;
+}
 .pdf-obj-highlight { background: rgba(250, 204, 21, 0.42); }
 .pdf-obj img { display: block; width: 100%; height: auto; pointer-events: none; }
 .studio-footer-status {
@@ -427,12 +462,6 @@ html, body {
   max-width: 270px !important;
   padding: 12px !important;
   box-sizing: border-box !important;
-}
-.pdf-obj-whiteout {
-  background: #ffffff !important;
-  border: none !important;
-  padding: 0 !important;
-  pointer-events: none !important;
 }
 .pdf-obj[contenteditable="true"] {
   border: none !important;
@@ -1186,30 +1215,485 @@ html, body {
 body:has(#toolsView.hidden) #langSwitcher {
   display: none !important;
 }
+/* MS Word-like Text Box: 8 handles + rotate handle + edge drag */
+.pdf-obj-text-wrap {
+  position: absolute;
+  padding: 4px 6px;
+  border: 1.5px solid #2563eb;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 2px;
+  transform-origin: center center;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
 
-.modal-subtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; background: #f1f5f9; padding: 4px; border-radius: 8px; }
-.m-subtab { border: none; background: transparent; padding: 8px; border-radius: 6px; font-size: 13px; font-weight: 700; color: #475569; cursor: pointer; }
-.m-subtab.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-.mini-upload-box { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 16px; text-align: center; background: #f8fafc; }
-.upload-asset-preview { max-width: 170px; max-height: 90px; margin: 10px auto 0 auto; display: block; object-fit: contain; border-radius: 6px; padding: 4px; border: 1px solid #cbd5e1; background: #fff; }
-.saved-assets-wrap { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
-.saved-assets-title { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px; }
-.saved-assets-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-height: 115px; overflow-y: auto; }
-.saved-asset-item { position: relative; height: 52px; border: 1.5px solid #cbd5e1; border-radius: 7px; background: #fff; padding: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.saved-asset-item:hover { border-color: #2563eb; }
-.saved-asset-item img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.saved-asset-del { position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; border-radius: 50%; border: none; background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.saved-assets-empty { grid-column: 1 / -1; font-size: 12px; color: #94a3b8; text-align: center; padding: 6px 0; }
+.pdf-obj-text-wrap:not(.selected) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
 
-/* Gagang Geser, Putar & Resize 4 Sudut ala MS Office */
-.pdf-obj { position: absolute; transform-origin: center center; }
-.pdf-obj.selected { outline: 1.5px solid #2563eb !important; border-radius: 3px; }
-.pdf-text-inner { outline: none; min-width: 20px; cursor: text; }
-.obj-drag-grip { position: absolute; top: -11px; left: -11px; width: 20px; height: 20px; background: #2563eb; color: #fff; border-radius: 4px; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: move; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 35; user-select: none; }
-.obj-rotate-handle { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: 20px; height: 20px; background: #fff; border: 1.5px solid #2563eb; color: #2563eb; border-radius: 50%; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: grab; box-shadow: 0 2px 5px rgba(0,0,0,0.15); z-index: 35; user-select: none; }
-.obj-resize-handle { position: absolute; width: 11px; height: 11px; background: #fff; border: 2px solid #2563eb; border-radius: 2px; z-index: 36; box-shadow: 0 1px 4px rgba(0,0,0,0.22); }
-.obj-resize-handle:hover { background: #2563eb; transform: scale(1.15); }
-.obj-resize-handle.nw { top: -6px; left: -6px; cursor: nwse-resize; }
-.obj-resize-handle.ne { top: -6px; right: -6px; cursor: nesw-resize; }
-.obj-resize-handle.sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
-.obj-resize-handle.se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+.pdf-obj-text-wrap:hover:not(.selected) {
+  border-style: dashed;
+  border-color: rgba(37, 99, 235, 0.55);
+}
+
+.pdf-text-inner {
+  width: 100%;
+  height: 100%;
+  min-width: 24px;
+  min-height: 18px;
+  outline: none;
+  cursor: text;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.pdf-move-grip {
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 24px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #1e293b;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  cursor: grab;
+  user-select: none;
+  z-index: 120;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+
+.pdf-obj-text-wrap.selected .pdf-move-grip {
+  display: flex;
+}
+.pdf-move-grip:active {
+  cursor: grabbing;
+}
+
+/* Override aturan lama agar handle tampil saat terpilih */
+.pdf-obj.selected .obj-handle {
+  display: flex !important;
+}
+
+.obj-handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: #ffffff;
+  border: 1.5px solid #2563eb;
+  border-radius: 1px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 121;
+  box-sizing: border-box;
+}
+
+/* 4 sudut */
+.handle-nw { top: -5px; left: -5px; cursor: nwse-resize; }
+.handle-ne { top: -5px; right: -5px; cursor: nesw-resize; }
+.handle-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.handle-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+
+/* 4 sisi tengah (ala MS Word) */
+.handle-n  { top: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.handle-s  { bottom: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.handle-w  { left: -5px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.handle-e  { right: -5px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+
+/* Handle putar di atas tengah */
+.handle-rot {
+  top: -30px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #2563eb;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  transform: translateX(-50%);
+  cursor: grab;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+}
+
+.handle-rot::before {
+  content: '↻';
+}
+
+.handle-rot::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  width: 1.5px;
+  height: 12px;
+  background: #2563eb;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.handle-rot:active {
+  cursor: grabbing;
+}
+
+
+/* MS Word-like Text Box: 8 handles + rotate handle + edge drag */
+.pdf-obj-text-wrap {
+  position: absolute;
+  padding: 4px 6px;
+  border: 1.5px solid #2563eb;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 2px;
+  transform-origin: center center;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+.pdf-obj-text-wrap:not(.selected) { border-color: transparent; background: transparent; box-shadow: none; }
+.pdf-obj-text-wrap:hover:not(.selected) { border-style: dashed; border-color: rgba(37, 99, 235, 0.55); }
+.pdf-text-inner { width: 100%; height: 100%; min-width: 24px; min-height: 18px; outline: none; cursor: text; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.pdf-move-grip { position: absolute; left: -22px; top: 50%; transform: translateY(-50%); width: 16px; height: 24px; display: none; align-items: center; justify-content: center; font-size: 12px; color: #1e293b; background: #ffffff; border: 1px solid #94a3b8; border-radius: 4px; cursor: grab; user-select: none; z-index: 120; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14); }
+.pdf-obj-text-wrap.selected .pdf-move-grip { display: flex; }
+.pdf-move-grip:active { cursor: grabbing; }
+.pdf-obj.selected .obj-handle { display: flex !important; }
+.obj-handle { position: absolute; width: 9px; height: 9px; background: #ffffff; border: 1.5px solid #2563eb; border-radius: 1px; display: none; align-items: center; justify-content: center; z-index: 121; box-sizing: border-box; }
+.handle-nw { top: -5px; left: -5px; cursor: nwse-resize; }
+.handle-ne { top: -5px; right: -5px; cursor: nesw-resize; }
+.handle-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.handle-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+.handle-n  { top: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.handle-s  { bottom: -5px; left: 50%; transform: translateX(-50%); cursor: ns-resize; }
+.handle-w  { left: -5px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.handle-e  { right: -5px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.handle-rot { top: -30px; left: 50%; width: 18px; height: 18px; border-radius: 999px; background: #ffffff; border: 1.5px solid #2563eb; color: #2563eb; font-size: 11px; font-weight: 700; line-height: 1; transform: translateX(-50%); cursor: grab; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18); }
+.handle-rot::before { content: '↻'; }
+.handle-rot::after { content: ''; position: absolute; top: 17px; left: 50%; width: 1.5px; height: 12px; background: #2563eb; transform: translateX(-50%); pointer-events: none; }
+.handle-rot:active { cursor: grabbing; }
+
+/* Transparan penuh untuk kotak teks */
+.pdf-obj-text-wrap {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* TTD & Stempel PNG History Modal */
+.modal-wide { width: 520px; max-width: 94vw; }
+.seg-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; border-radius: 9px; padding: 3px; margin-bottom: 12px; }
+.seg-tab { border: none; background: transparent; padding: 8px; border-radius: 7px; font-weight: 700; font-size: 13px; color: #475569; cursor: pointer; }
+.seg-tab.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1); }
+.upload-box { display: block; border: 2px dashed #cbd5e1; border-radius: 10px; padding: 20px; text-align: center; color: #64748b; font-size: 13px; cursor: pointer; background: #fbfcfe; margin-bottom: 10px; }
+.upload-box:hover { border-color: #2563eb; background: #eff6ff; }
+.upload-preview { display: block; max-width: 100%; max-height: 120px; margin: 0 auto 12px; padding: 6px; border-radius: 8px; border: 1px solid #e2e8f0; background: repeating-conic-gradient(#e2e8f0 0 25%, #fff 0 50%) 0 / 14px 14px; }
+.history-section-modal { margin: 10px 0 14px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+.history-modal-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 8px; }
+.btn-link-danger { background: none; border: none; color: #dc2626; font-size: 12px; font-weight: 700; padding: 2px 4px; cursor: pointer; }
+.history-grid { display: flex; flex-wrap: wrap; gap: 8px; max-height: 150px; overflow-y: auto; }
+.history-item { position: relative; width: 96px; height: 56px; border: 1px solid #cbd5e1; border-radius: 8px; background: repeating-conic-gradient(#e2e8f0 0 25%, #fff 0 50%) 0 / 12px 12px; padding: 4px; cursor: pointer; }
+.history-item:hover { border-color: #2563eb; }
+.history-item img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.history-item-del { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; border: none; background: #dc2626; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; cursor: pointer; }
+.history-none { font-size: 12px; color: #94a3b8; }
+
+/* Compress PDF Before & After Preview */
+.compress-preview-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+.compress-stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.compress-stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.compress-stat span { font-size: 11px; color: #64748b; font-weight: 600; }
+.compress-stat strong { font-size: 13px; color: #0f172a; }
+.compress-compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.compress-card { border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; background: #ffffff; }
+.compress-card-head { font-size: 12px; font-weight: 700; color: #334155; background: #f1f5f9; padding: 6px 10px; border-bottom: 1px solid #e2e8f0; }
+.compress-preview-img { width: 100%; height: 220px; object-fit: contain; display: block; background: #f8fafc; }
+.compress-actions { margin-top: 12px; display: flex; justify-content: flex-end; }
+
+/* After Preview Slot (sejajar kartu Before) */
+.compress-after-slot {
+  width: 210px;
+  min-height: 270px;
+  border: 2px solid #dc2626;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+}
+.compress-after-slot.is-ready {
+  border-color: #16a34a;
+}
+.compress-after-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  width: 100%;
+  text-align: center;
+}
+.compress-after-thumb {
+  width: 100%;
+  height: 175px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+.compress-after-placeholder {
+  width: 100%;
+  height: 175px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11.5px;
+  color: #64748b;
+  padding: 8px;
+  box-sizing: border-box;
+}
+.compress-after-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0f172a;
+  text-align: center;
+  line-height: 1.35;
+}
+.compress-after-dl {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border: none;
+  border-radius: 7px;
+  background: #dc2626;
+  color: #ffffff;
+  cursor: pointer;
+}
+.compress-after-dl:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* === PDFAST COMPRESS STUDIO SAFE === */
+.hidden { display: none !important; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.compress-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 1fr);
+  background: #f4f6f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.compress-stage {
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compress-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(210px, 1fr));
+  gap: 20px;
+  width: 100%;
+  max-width: 620px;
+}
+
+.compress-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 18px 16px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.compress-card-head { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 12px; }
+
+.compress-preview-box {
+  width: 100%;
+  height: 210px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #eef2f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.compress-preview-img { width: 100%; height: 100%; object-fit: contain; display: none; }
+.compress-preview-img.has-src { display: block; }
+.compress-empty { font-size: 12px; color: #64748b; padding: 12px; }
+
+.compress-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.compress-pill.is-savings { background: #ecfdf5; color: #047857; }
+
+.compress-file-name { font-size: 13px; font-weight: 700; color: #0f172a; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.compress-file-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+.compress-sidebar {
+  background: #ffffff;
+  border-left: 1px solid #e5e7eb;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.compress-sidebar-title { margin: 0 0 12px; font-size: 18px; font-weight: 700; color: #0f172a; text-align: center; }
+.compress-level-list { display: flex; flex-direction: column; gap: 10px; }
+
+.compress-level-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  cursor: pointer;
+}
+.compress-level-card.is-active { border-color: #111827; box-shadow: 0 0 0 1px #111827; }
+.compress-level-card input[type="radio"] { margin-top: 3px; accent-color: #111827; }
+.compress-level-card strong { display: block; font-size: 14px; color: #0f172a; }
+.compress-level-card span { display: block; font-size: 12px; color: #64748b; margin-top: 2px; }
+
+.compress-cta-btn {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  background: #e11d2a;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 14px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.compress-cta-btn:hover:not(:disabled) { background: #be123c; }
+.compress-cta-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+@media (max-width: 900px) {
+  .compress-studio { grid-template-columns: 1fr; }
+  .compress-sidebar { border-left: none; border-top: 1px solid #e5e7eb; }
+  .compress-compare-grid { grid-template-columns: 1fr; }
+}
+
+/* === PDFAST COMPRESS SINGLE PREVIEW FIX === */
+#compressAfterSlot,
+.compress-after-slot {
+  display: none !important;
+}
+
+.compress-studio {
+  margin-top: 4px;
+}
+
+.compress-stage {
+  padding: 20px;
+}
+
+/* === PDFAST CLEAN STUDIO FIX === */
+body.pdfast-studio-active #convertBtn,
+body.pdfast-studio-active #downloadCompressedBtn,
+body.pdfast-studio-active #dropZone,
+body.pdfast-studio-active #fileNameDisplay {
+  display: none !important;
+}
+
+.compress-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: none;
+}
+
+.compress-preview-img.has-src {
+  display: block;
+}
+
+/* === PDFAST DOWNLOAD ONLY CTA === */
+#convertBtn,
+#downloadCompressedBtn {
+  display: none !important;
+}
+
+#compressActionBtn {
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  background: #e11d2a;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 15px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+#compressActionBtn:hover:not(:disabled) {
+  background: #c81421;
+}
+/* === PDFAST HIDE COMPRESS STATUS === */
+#resizeOptions:not(.hidden) ~ #statusMsg,
+body.pdfast-compress-mode #statusMsg,
+.compress-studio ~ #statusMsg {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* === PDFAST KILL STATUS LINE === */
+#statusMsg,
+.compress-status,
+.status-text {
+  min-height: 0 !important;
+}
+body.pdfast-compress-mode #statusMsg {
+  display: none !important;
+}

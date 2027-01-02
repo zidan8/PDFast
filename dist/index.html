@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PDFast - Studio Editor & Konverter PDF Office</title>
+  <title>PDFast - Studio Editor & Konverter PDF Office</title>
   <script type="module" crossorigin src="/main.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/main-etpTZD-Y.css">
+  <link rel="stylesheet" crossorigin href="/assets/main-DR6r-z6Z.css">
 </head>
 <body>
   <header id="mainNavbar" class="navbar">
@@ -115,28 +115,73 @@
           <small id="totalPagesHint" class="hint"></small>
         </div>
       </div>
-      <div id="resizeOptions" class="options-panel hidden">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="compressLevelSelect">Tingkat Kompresi Ukuran File:</label>
-            <select id="compressLevelSelect" class="form-control">
-              <option value="medium">Kompresi Sedang (Kualitas Bagus)</option>
-              <option value="high">Kompresi Ekstrem (Ukuran Sangat Kecil)</option>
-              <option value="low">Kompresi Ringan (Kualitas Tinggi)</option>
-              <option value="none">Tanpa Kompresi Gambar (Hanya Ubah Kertas)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="pageSizeSelect">Ukuran Kertas Tujuan:</label>
-            <select id="pageSizeSelect" class="form-control">
-              <option value="original">Pertahankan Ukuran Asli</option>
-              <option value="a4-portrait">A4 (Portrait / Tegak)</option>
-              <option value="a4-landscape">A4 (Landscape / Mendatar)</option>
-              <option value="letter">Letter</option>
-              <option value="legal">Legal</option>
-            </select>
+            <div id="resizeOptions" class="options-panel hidden compress-studio">
+        <div class="compress-stage">
+          <div class="compress-compare-grid">
+            <div class="compress-card">
+              <div class="compress-card-head">Before / Asli</div>
+              <div class="compress-preview-box">
+                <img id="compressBeforeImg" class="compress-preview-img" alt="Before / Asli" />
+                <div id="compressBeforeEmpty" class="compress-empty">Memuat preview...</div>
+              </div>
+              <div class="compress-pill" id="compressBeforeSize">-</div>
+              <div class="compress-file-name" id="compressBeforeName">-</div>
+              <div class="compress-file-sub" id="compressBeforeMeta">Ukuran asli</div>
+            </div>
+
+            <div class="compress-card">
+              <div class="compress-card-head">After / Hasil Kompres</div>
+              <div class="compress-preview-box">
+                <img id="compressAfterImg" class="compress-preview-img" alt="After / Hasil Kompres" />
+                <div id="compressAfterEmpty" class="compress-empty">Pilih level atau klik Compress PDF</div>
+              </div>
+              <div class="compress-pill is-savings" id="compressAfterBadge">-</div>
+              <div class="compress-file-name" id="compressAfterTitle">Hasil Terkompres</div>
+              <div class="compress-file-sub" id="compressAfterSize">Siap diunduh</div>
+            </div>
           </div>
         </div>
+
+        <aside class="compress-sidebar">
+          <h4 class="compress-sidebar-title">Compression level</h4>
+
+          <select id="compressLevelSelect" class="sr-only" aria-hidden="true">
+            <option value="extreme">Extreme</option>
+            <option value="medium" selected>Recommended</option>
+            <option value="low">Less</option>
+          </select>
+
+          <div class="compress-level-list" id="compressLevelCards">
+            <label class="compress-level-card" data-level="extreme">
+              <input type="radio" name="compressLevelRadio" value="extreme" />
+              <div>
+                <strong>Extreme compression</strong>
+                <span>Less quality, high compression</span>
+              </div>
+            </label>
+
+            <label class="compress-level-card is-active" data-level="medium">
+              <input type="radio" name="compressLevelRadio" value="medium" checked />
+              <div>
+                <strong>Recommended compression</strong>
+                <span>Good quality, good compression</span>
+              </div>
+            </label>
+
+            <label class="compress-level-card" data-level="low">
+              <input type="radio" name="compressLevelRadio" value="low" />
+              <div>
+                <strong>Less compression</strong>
+                <span>High quality, less compression</span>
+              </div>
+            </label>
+          </div>
+
+          <button type="button" id="compressActionBtn" class="compress-cta-btn">
+            <span>Compress PDF</span>
+            <span class="compress-cta-arrow">→</span>
+          </button>
+        </aside>
       </div>
       <div class="action-bar">
         <button id="convertBtn" class="btn-convert hidden">Proses & Unduh Sekarang →</button>
@@ -242,7 +287,6 @@
         <button id="toolAddTextBtn" class="ribbon-btn" title="Tambah Kotak Teks Baru"><span class="r-icon">A+</span><span>Add Text</span></button>
         <button id="toolAddImgBtn" class="ribbon-btn" title="Sisipkan Gambar / Foto"><span class="r-icon">🖼</span><span>Add Image</span></button>
         <input type="file" id="editorImgInput" accept="image/png,image/jpeg" hidden />
-        
         <button id="toolSignBtn" class="ribbon-btn" title="Buat Tanda Tangan Digital"><span class="r-icon">✍</span><span>TTD</span></button>
         <button id="toolStampBtn" class="ribbon-btn" title="Tambah Stempel Kantor"><span class="r-icon">✪</span><span>Stempel</span></button>
       </div>
@@ -302,13 +346,9 @@
             <div class="prop-group">
               <label>Font</label>
               <select id="propFontSelect" class="insp-select">
+                <option value="Helvetica">Helvetica / Arial</option>
                 <option value="TimesRoman">Times New Roman</option>
-                <option value="Helvetica">Arial / Helvetica</option>
-                <option value="Calibri">Calibri</option>
-                <option value="Georgia">Georgia</option>
-                <option value="Verdana">Verdana</option>
-                <option value="Tahoma">Tahoma</option>
-                <option value="Courier">Courier New (Mono)</option>
+                <option value="Courier">Courier Mono</option>
               </select>
             </div>
             <div class="prop-group">
@@ -351,31 +391,33 @@
     </div>
   </section>
 
-  <div id="signModal" class="modal hidden">
-    <div class="modal-box" style="max-width:450px;">
-      <h3>Tanda Tangan Digital (TTD)</h3>
-      <div class="modal-subtabs">
-        <button type="button" id="tabDrawSignBtn" class="m-subtab active">✍ Gambar TTD</button>
-        <button type="button" id="tabUploadSignBtn" class="m-subtab">📁 Upload PNG Transparan</button>
+    <div id="signModal" class="modal hidden">
+    <div class="modal-box modal-wide">
+      <h3>Tanda Tangan Digital</h3>
+      <div class="seg-tabs">
+        <button type="button" id="signTabDraw" class="seg-tab active">Gambar TTD</button>
+        <button type="button" id="signTabUpload" class="seg-tab">Upload PNG</button>
       </div>
 
-      <div id="panelDrawSign">
-        <p style="margin-bottom:8px;">Goreskan tanda tangan Anda pada area di bawah ini:</p>
-        <canvas id="signPadCanvas" width="400" height="135" class="sign-pad"></canvas>
+      <div id="signDrawPanel">
+        <p>Goreskan tanda tangan Anda pada area di bawah ini:</p>
+        <canvas id="signPadCanvas" width="460" height="150" class="sign-pad"></canvas>
       </div>
 
-      <div id="panelUploadSign" class="hidden">
-        <div class="mini-upload-box">
-          <input type="file" id="signPngFileInput" accept="image/png,image/webp" hidden />
-          <button type="button" id="chooseSignPngBtn" class="btn-secondary" style="margin:0;">Pilih File PNG TTD</button>
-          <p style="font-size:12px;color:#64748b;margin-top:6px;">Gunakan format PNG berlatar transparan</p>
-          <img id="signUploadPreview" class="upload-asset-preview hidden" alt="Preview TTD" />
+      <div id="signUploadPanel" class="hidden">
+        <label for="signPngInput" class="upload-box">
+          <span>Klik atau pilih file <strong>PNG</strong> tanda tangan (latar transparan disarankan)</span>
+          <input type="file" id="signPngInput" accept="image/png" hidden />
+        </label>
+        <img id="signUploadPreview" class="upload-preview hidden" alt="Preview TTD PNG" />
+      </div>
+
+      <div class="history-section-modal">
+        <div class="history-modal-head">
+          <span>Riwayat TTD</span>
+          <button type="button" id="clearSignHistoryBtn" class="btn-link-danger">Kosongkan</button>
         </div>
-      </div>
-
-      <div class="saved-assets-wrap">
-        <div class="saved-assets-title">Riwayat TTD Tersimpan (Klik untuk langsung tempel):</div>
-        <div id="savedSignsGrid" class="saved-assets-grid"></div>
+        <div id="signHistoryGrid" class="history-grid"></div>
       </div>
 
       <div class="modal-actions">
@@ -386,19 +428,21 @@
     </div>
   </div>
 
-  <div id="stampModal" class="modal hidden">
-    <div class="modal-box" style="max-width:440px;">
-      <h3>Stempel Kantor (PNG Transparan)</h3>
-      <div class="mini-upload-box">
-        <input type="file" id="stampPngFileInput" accept="image/png,image/webp" hidden />
-        <button type="button" id="chooseStampPngBtn" class="btn-primary" style="padding:9px 18px;font-size:14px;margin:0;">📁 Pilih File PNG Stempel</button>
-        <p style="font-size:12px;color:#64748b;margin-top:8px;">Gunakan gambar stempel berlatar transparan (.PNG)</p>
-        <img id="stampUploadPreview" class="upload-asset-preview hidden" alt="Preview Stempel" />
-      </div>
+    <div id="stampModal" class="modal hidden">
+    <div class="modal-box modal-wide">
+      <h3>Stempel (Hanya PNG)</h3>
+      <label for="stampPngInput" class="upload-box">
+        <span>Klik atau pilih file <strong>PNG</strong> stempel (hanya format .png)</span>
+        <input type="file" id="stampPngInput" accept="image/png" hidden />
+      </label>
+      <img id="stampUploadPreview" class="upload-preview hidden" alt="Preview Stempel PNG" />
 
-      <div class="saved-assets-wrap">
-        <div class="saved-assets-title">Riwayat Stempel Tersimpan (Klik untuk langsung tempel):</div>
-        <div id="savedStampsGrid" class="saved-assets-grid"></div>
+      <div class="history-section-modal">
+        <div class="history-modal-head">
+          <span>Riwayat Stempel PNG</span>
+          <button type="button" id="clearStampHistoryBtn" class="btn-link-danger">Kosongkan</button>
+        </div>
+        <div id="stampHistoryGrid" class="history-grid"></div>
       </div>
 
       <div class="modal-actions">
@@ -410,3 +454,6 @@
 
 </body>
 </html>
+
+
+

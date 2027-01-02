@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // PDF Editor AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Library untuk PDF & Canvas -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        body { background: #04070d; }
+        .glass { background: rgba(13,19,31,0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+        .canvas-container { margin: 0 auto !important; box-shadow: 0 0 30px rgba(0,0,0,0.5); }
+        
+        /* Gaya untuk objek yang terpilih */
+        .canvas-container { position: relative; }
+        .upper-canvas { z-index: 10; }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="glass border-b border-white/5 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-4">
+            <a href="/index.html" class="text-emerald-400 hover:text-white transition">← Kembali</a>
+            <span class="font-mono font-bold text-white tracking-wider">PDF<span class="text-emerald-400">//EDITOR</span></span>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="deleteSelected()" class="px-3 py-2 bg-red-500/20 text-red-400 border border-red-500/30 rounded-lg font-bold text-xs hover:bg-red-500/40 transition">Hapus Objek</button>
+            <button onclick="downloadPDF()" class="px-4 py-2 bg-emerald-500 text-slate-950 rounded-lg font-bold text-xs hover:bg-emerald-400 transition">Simpan PDF</button>
+        </div>
+    </nav>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Sidebar Tools -->
+        <aside class="w-64 glass border-r border-white/5 p-4 flex flex-col gap-4">
+            <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-2">UPLOAD FILE</label>
+                <input type="file" id="pdf-upload" accept="application/pdf" class="hidden">
+                <button onclick="document.getElementById('pdf-upload').click()" class="w-full py-2 bg-slate-800 border border-white/10 rounded-lg text-xs hover:bg-slate-700 transition">📁 Buka PDF</button>
+            </div>
+
+            <hr class="border-white/5">
+
+            <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-2">ELEMEN</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="addText()" class="p-2 bg-slate-900 border border-white/5 rounded-lg text-[11px] hover:border-emerald-500/50">Teks</button>
+                    <button onclick="document.getElementById('img-upload').click()" class="p-2 bg-slate-900 border border-white/5 rounded-lg text-[11px] hover:border-emerald-500/50">Gambar</button>
+                    <button onclick="addStamp('https://cdn-icons-png.flaticon.com/512/3514/3514419.png')" class="p-2 bg-slate-900 border border-white/5 rounded-lg text-[11px] hover:border-emerald-500/50">Stempel</button>
+                    <button onclick="addText('DITANDATANGANI')" class="p-2 bg-slate-900 border border-white/5 rounded-lg text-[11px] hover:border-emerald-500/50 font-serif italic">TTD</button>
+                </div>
+                <input type="file" id="img-upload" accept="image/*" class="hidden">
+            </div>
+
+            <div class="mt-auto p-4 bg-emerald-500/5 border border-emerald-500/20 rounded-xl">
+                <p class="text-[11px] font-bold text-emerald-400 mb-1">INSTRUKSI:</p>
+                <ul class="text-[10px] text-slate-400 space-y-1">
+                    <li>• <b>Drag:</b> Geser objek sesuka hati.</li>
+                    <li>• <b>Scale:</b> Tarik kotak di pojok objek.</li>
+                    <li>• <b>Rotate:</b> Putar via ikon di atas objek.</li>
+                    <li>• <b>Delete:</b> Klik objek + Tombol Hapus / Del.</li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 bg-slate-950 p-8 overflow-auto flex justify-center items-start">
+            <div id="canvas-wrapper" class="relative">
+                <canvas id="pdf-canvas"></canvas>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Inisialisasi Fabric.js
+        let canvas = new fabric.Canvas('pdf-canvas', {
+            preserveObjectStacking: true
+        });
+
+        let currentPdf = null;
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // Pengaturan default control Fabric.js (supaya lebih user-friendly)
+        fabric.Object.prototype.set({
+            transparentCorners: false,
+            cornerColor: '#10b981',
+            cornerStyle: 'circle',
+            borderColor: '#10b981',
+            cornerSize: 10,
+            padding: 5
+        });
+
+        // 1. Upload & Render PDF ke Background Canvas
+        document.getElementById('pdf-upload').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const arrayBuffer = await file.arrayBuffer();
+            currentPdf = arrayBuffer;
+            
+            const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+            const page = await pdf.getPage(1);
+            const viewport = page.getViewport({scale: 1.5});
+
+            const tempCanvas = document.createElement('canvas');
+            const context = tempCanvas.getContext('2d');
+            tempCanvas.height = viewport.height;
+            tempCanvas.width = viewport.width;
+
+            await page.render({canvasContext: context, viewport: viewport}).promise;
+
+            canvas.setWidth(viewport.width);
+            canvas.setHeight(viewport.height);
+            
+            fabric.Image.fromURL(tempCanvas.toDataURL(), (img) => {
+                canvas.setBackgroundImage(img, canvas.renderAll.bind(canvas));
+            });
+        });
+
+        // 2. Fungsi Tambah Teks
+        function addText(val = 'Ketik di sini...') {
+            const text = new fabric.IText(val, {
+                left: 100,
+                top: 100,
+                fontFamily: 'Arial',
+                fontSize: 24,
+                fill: '#000000',
+            });
+            canvas.add(text);
+            canvas.setActiveObject(text);
+        }
+
+        // 3. Fungsi Tambah Gambar
+        document.getElementById('img-upload').addEventListener('change', function(e) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                fabric.Image.fromURL(event.target.result, (img) => {
+                    img.scaleToWidth(150);
+                    canvas.add(img);
+                    canvas.centerObject(img);
+                    canvas.setActiveObject(img);
+                });
+            };
+            reader.readAsDataURL(e.target.files[0]);
+            this.value = ''; // Reset input
+        });
+
+        // 4. Fungsi Tambah Stempel
+        function addStamp(url) {
+            fabric.Image.fromURL(url, (img) => {
+                img.scaleToWidth(120);
+                img.set({
+                    left: 200,
+                    top: 200,
+                    opacity: 0.85
+                });
+                canvas.add(img);
+                canvas.setActiveObject(img);
+            }, { crossOrigin: 'anonymous' });
+        }
+
+        // 5. Fungsi Hapus Objek
+        function deleteSelected() {
+            const activeObjects = canvas.getActiveObjects();
+            if (activeObjects.length) {
+                canvas.discardActiveObject();
+                activeObjects.forEach((obj) => {
+                    canvas.remove(obj);
+                });
+            }
+        }
+
+        // 6. Download / Export ke PDF Asli
+        async function downloadPDF() {
+            if (!currentPdf) return alert('Buka file PDF terlebih dahulu');
+
+            const { PDFDocument, rgb, degrees } = PDFLib;
+            const pdfDoc = await PDFDocument.load(currentPdf);
+            const pages = pdfDoc.getPages();
+            const firstPage = pages[0];
+            const { width: pdfW, height: pdfH } = firstPage.getSize();
+
+            // Faktor skala antara Canvas UI dan PDF asli
+            const scaleX = pdfW / canvas.width;
+            const scaleY = pdfH / canvas.height;
+
+            const objects = canvas.getObjects();
+            
+            for (const obj of objects) {
+                if (obj === canvas.backgroundImage) continue;
+
+                const angle = obj.angle || 0;
+                const scaledWidth = obj.getScaledWidth() * scaleX;
+                const scaledHeight = obj.getScaledHeight() * scaleY;
+
+                // Hitung koordinat PDF (Inverted Y)
+                const pdfX = obj.left * scaleX;
+                const pdfY = pdfH - (obj.top * scaleY) - scaledHeight;
+
+                if (obj.type === 'i-text' || obj.type === 'text') {
+                    firstPage.drawText(obj.text, {
+                        x: pdfX,
+                        y: pdfY + (scaledHeight * 0.15),
+                        size: obj.fontSize * obj.scaleY * scaleY,
+                        color: rgb(0, 0, 0),
+                        rotate: degrees(-angle),
+                    });
+                } else if (obj.type === 'image') {
+                    const imgDataUrl = obj.toDataURL();
+                    const imageBytes = await fetch(imgDataUrl).then(res => res.arrayBuffer());
+                    const embeddedImage = await pdfDoc.embedPng(imageBytes);
+                    
+                    firstPage.drawImage(embeddedImage, {
+                        x: pdfX,
+                        y: pdfY,
+                        width: scaledWidth,
+                        height: scaledHeight,
+                        rotate: degrees(-angle),
+                    });
+                }
+            }
+
+            const pdfBytes = await pdfDoc.save();
+            const blob = new Blob([pdfBytes], { type: "application/pdf" });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = "nexus_edited.pdf";
+            link.click();
+        }
+
+        // Shortcut Keyboard
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Delete') deleteSelected();
+        });
+    </script>
+</body>
+</html>
